@@ -1,0 +1,2241 @@
+Lean 4.24.0 --trust=0 -DwarningAsError=true
+Empty build directory. Source order follows dependencies.
+PASS Angles.Basic
+PASS Angles.Pulse
+PASS Angles.Riesz
+PASS Angles.Powers
+PASS Angles.Grid
+PASS Angles.Dyad
+PASS Angles.Budget
+PASS Angles.Sparse
+PASS Angles.Saving
+PASS Angles.Composite
+PASS Angles.Arch
+PASS Angles.Smooth
+PASS Angles.Primitive
+PASS Angles.Ramp
+PASS Angles.Tests
+PASS Angles.Parts
+PASS Angles.Prime
+PASS Angles.Character
+PASS Angles.PrimitiveBound
+PASS Angles.Curtain
+PASS Angles.Mass
+PASS Angles.Jets
+PASS Angles.Envelope
+PASS Angles.Weights
+PASS Angles.Frequency
+PASS Angles.Phase
+PASS Angles.Gram
+PASS Angles.Schur
+PASS Angles.SchurForm
+PASS Angles.LogGram
+PASS Angles.Mode
+PASS Angles.ShortIntegral
+PASS Angles.Wave
+PASS Angles.Band
+PASS Angles.Height
+PASS Angles.Density
+PASS Angles.Cauchy
+PASS Angles.BandCost
+PASS Angles.Division
+PASS Angles.Spectrum
+PASS Angles.Integrated
+PASS Angles.Input
+PASS Angles.Pairing
+PASS Angles.Energy
+PASS Angles.Bad
+PASS Angles.Removed
+PASS Angles.Primary
+PASS Angles.Lower
+PASS Angles.Scales
+PASS Angles.SinePair
+PASS Angles.Orthogonal
+PASS Angles.Bessel
+PASS Angles.Sines
+PASS Angles.Divided
+PASS Angles.Expansion
+PASS Angles.Decay
+PASS Angles.Remainder
+PASS Angles.Transfer
+PASS Angles.Variance
+PASS Angles.Random
+PASS Angles.Sandwich
+PASS Angles.Blocks
+PASS Angles.Prefix
+PASS Angles.Pointwise
+PASS Angles.Right
+PASS Angles.Supremum
+PASS Angles.Harmonic
+PASS Angles.Averages
+PASS Angles.Maximum
+PASS Angles.Caps
+PASS Angles.CapTests
+PASS Angles.Radii
+PASS Angles.Plateau
+PASS Angles.TestCost
+PASS Angles.Exceptions
+PASS Angles.CapException
+PASS Angles.CapWindows
+PASS Angles.Counts
+PASS Angles.Simultaneous
+PASS Angles.Witness
+PASS Angles.Near
+PASS Angles.Sign
+PASS Angles.Nodes
+PASS Angles.Packing
+PASS Angles.Gaps
+PASS Angles.Results
+PASS Angles.Leibniz
+PASS Angles.WaveTerm
+PASS Angles.Circle
+PASS Angles.Fifth
+PASS Angles.CubicDecay
+PASS Angles.RealPrefix
+PASS Angles.EnvelopeTerms
+PASS Angles.CubicTail
+PASS Angles.EnvelopeSum
+PASS Conventions
+--- Check.lean ---
+structure Sato.Curve : Type
+number of parameters: 0
+fields:
+  Sato.Curve.nonCM : Prop
+  Sato.Curve.conductor : ℕ
+  Sato.Curve.trace : ℕ → ℤ
+  Sato.Curve.angle : ℕ → ℝ
+constructor:
+  Sato.Curve.mk (nonCM : Prop) (conductor : ℕ) (trace : ℕ → ℤ) (angle : ℕ → ℝ) : Sato.Curve
+def Sato.Curve.good : Sato.Curve → ℕ → Prop :=
+fun E p => Nat.Prime p ∧ ¬p ∣ E.conductor
+structure Sato.Curve.Valid (E : Sato.Curve) : Prop
+number of parameters: 1
+fields:
+  Sato.Curve.Valid.positive : 0 < E.conductor
+  Sato.Curve.Valid.interior : ∀ {p : ℕ}, E.good p → E.angle p ∈ Set.Ioo 0 Real.pi
+  Sato.Curve.Valid.hasse : ∀ {p : ℕ}, E.good p → ↑(E.trace p) = 2 * √↑p * Real.cos (E.angle p)
+constructor:
+  Sato.Curve.Valid.mk {E : Sato.Curve} (positive : 0 < E.conductor)
+    (interior : ∀ {p : ℕ}, E.good p → E.angle p ∈ Set.Ioo 0 Real.pi)
+    (hasse : ∀ {p : ℕ}, E.good p → ↑(E.trace p) = 2 * √↑p * Real.cos (E.angle p)) : E.Valid
+structure Sato.Region (A X : ℝ) (E : Sato.Curve) : Prop
+number of parameters: 3
+fields:
+  Sato.Region.power : 0 < A
+  Sato.Region.large : 3 ≤ X
+  Sato.Region.valid : E.Valid
+  Sato.Region.ordinary : E.nonCM
+  Sato.Region.size : ↑E.conductor ≤ X ^ A
+constructor:
+  Sato.Region.mk {A X : ℝ} {E : Sato.Curve} (power : 0 < A) (large : 3 ≤ X) (valid : E.Valid) (ordinary : E.nonCM)
+    (size : ↑E.conductor ≤ X ^ A) : Sato.Region A X E
+structure Sato.Window (u v : ℝ) (I : Set ℝ) : Prop
+number of parameters: 3
+fields:
+  Sato.Window.left : 0 ≤ u
+  Sato.Window.order : u ≤ v
+  Sato.Window.right : v ≤ Real.pi
+  Sato.Window.inner : Set.Ioo u v ⊆ I
+  Sato.Window.outer : I ⊆ Set.Icc u v
+constructor:
+  Sato.Window.mk {u v : ℝ} {I : Set ℝ} (left : 0 ≤ u) (order : u ≤ v) (right : v ≤ Real.pi) (inner : Set.Ioo u v ⊆ I)
+    (outer : I ⊆ Set.Icc u v) : Sato.Window u v I
+def Sato.edge : ℝ → ℝ → ℝ :=
+fun u v => Real.sin u + Real.sin v
+def Sato.mass : ℝ → ℝ → ℝ :=
+fun u v => 2 / Real.pi * ∫ (x : ℝ) in u..v, Real.sin x ^ 2
+def Sato.hit : Set ℝ → ℝ → ℝ :=
+fun I => I.indicator fun x => 1
+def Sato.deg : ℕ → ℝ :=
+fun m => ↑m + 1
+def Sato.character : ℕ → ℝ → ℝ :=
+fun m x => Real.sin (Sato.deg m * x) / Real.sin x
+def Sato.coef : (ℝ → ℝ) → ℕ → ℝ :=
+fun W m => 2 / Real.pi * ∫ (x : ℝ) in 0..Real.pi, W x * (Real.sin x * Real.sin (Sato.deg m * x))
+def Sato.T : ℝ → ℝ :=
+fun X => Real.log (2 * X)
+def Sato.cutoff : ℝ → ℕ :=
+fun X => ⌈(32 * X) ^ 3⌉₊
+def Sato.pool : Sato.Curve → ℝ → Finset ℕ :=
+fun E X => Finset.filter E.good (Finset.range (⌊5 * X⌋₊ + 1))
+def Sato.primes : Sato.Curve → ℝ → ℝ → ℝ → Finset ℕ :=
+fun E X y h => {p ∈ Sato.pool E X | y < ↑p ∧ ↑p ≤ y + h}
+def Sato.P : Sato.Curve → ℝ → ℝ → ℝ → (ℝ → ℝ) → ℝ :=
+fun E X y h W => ∑ p ∈ Sato.primes E X y h, Real.log ↑p * W (E.angle p)
+def Sato.S : Sato.Curve → ℝ → ℝ → ℝ → ℕ → ℝ :=
+fun E X y h m => Sato.P E X y h (Sato.character m) - if m = 0 then h else 0
+def Sato.err : Sato.Curve → ℝ → ℝ → ℝ → ℝ → ℝ → Set ℝ → ℝ :=
+fun E X y h u v I => Sato.P E X y h (Sato.hit I) - h * Sato.mass u v
+def Sato.pulse : ℕ → ℝ → ℝ → ℝ :=
+fun n h => Sato.hit (Set.Ico (↑n - h) ↑n)
+def Sato.hinge : ℕ → ℝ → ℝ :=
+fun n x => max (x - ↑n) 0
+def Sato.jump : (ℝ → ℝ) → ℝ → ℝ → ℝ → ℝ :=
+fun f h a b => f (b + h) - f b - (f (a + h) - f a)
+def Sato.box : ℝ → Finset ℕ :=
+fun x => Finset.range (⌊x⌋₊ + 1)
+def Sato.mainTerm : ℕ → ℝ :=
+fun m => if m = 0 then 1 else 0
+def Sato.sumPowers : (ℕ → ℝ) → ℝ → ℝ → ℝ → ℝ :=
+fun w X h y => ∑ n ∈ Sato.box (5 * X), w n * Sato.pulse n h y
+def Sato.raw : (ℕ → ℝ) → ℕ → ℝ → ℝ → ℝ → ℝ :=
+fun w m X h y => Sato.sumPowers w X h y - Sato.mainTerm m * h
+def Sato.riesz : (ℕ → ℝ) → ℕ → ℝ → ℝ :=
+fun w m x => ∑ n ∈ Sato.box x, w n * Sato.hinge n x - Sato.mainTerm m * x ^ 2 / 2
+def Sato.sixth : ℝ → ℝ :=
+fun x => x ^ (1 / 6)
+def Sato.price : ℝ → ℝ → ℝ :=
+fun l a => l ^ 15 + a ^ 3 * l ^ 9
+def Sato.normal : ℝ → ℝ → ℝ → ℝ :=
+fun T h s => √h * T ^ (5 / 2) + h ^ (3 / 4) * s ^ (3 / 2) * T ^ (3 / 2)
+def Sato.plain : ℝ → ℝ → ℝ :=
+fun h s => √h + h ^ (3 / 4) * s ^ (3 / 2)
+def Sato.ticket : ℝ → ℝ → ℕ → ℕ → ℕ :=
+fun X y j a => ⌊(↑a ^ j - y) / √X⌋₊
+def Sato.bases : ℝ → ℕ → Finset ℕ :=
+fun X j => {a ∈ Sato.box (5 * X) | 2 ≤ a ∧ ↑a ^ j ≤ 5 * X}
+def Sato.powerCount : ℝ → ℝ → ℕ → ℝ → ℝ :=
+fun X h j y => ∑ a ∈ Sato.bases X j, Sato.pulse (a ^ j) h y
+def Sato.idx : ℝ → ℕ :=
+fun x => ⌊Real.log x / Real.log 2⌋₊
+def Sato.width : ℕ → ℝ :=
+fun j => 2 ^ j
+def Sato.levels : ℝ → Finset ℕ :=
+fun X => Finset.range (Sato.idx X + 1)
+structure Sato.Budget (X Y : ℝ) (f : ℝ → ℝ) (b : ℝ) : Prop
+number of parameters: 4
+fields:
+  Sato.Budget.int : MeasureTheory.IntegrableOn f (Set.Icc X Y) MeasureTheory.volume
+  Sato.Budget.bound : ∫ (x : ℝ) in Set.Icc X Y, f x ≤ X * b
+constructor:
+  Sato.Budget.mk {X Y : ℝ} {f : ℝ → ℝ} {b : ℝ} (int : MeasureTheory.IntegrableOn f (Set.Icc X Y) MeasureTheory.volume)
+    (bound : ∫ (x : ℝ) in Set.Icc X Y, f x ≤ X * b) : Sato.Budget X Y f b
+def Sato.Fixed : Sato.Curve → ℝ → ℝ → Prop :=
+fun E X K =>
+  ∀ m ≤ Sato.cutoff X,
+    ∀ (h : ℝ),
+      1 ≤ h → h ≤ X → Sato.Budget X (4 * X) (fun y => Sato.S E X y h m ^ 2) (K * Sato.deg m ^ 2 * h * Sato.T X ^ 2)
+def Sato.exponents : ℝ → Finset ℕ :=
+fun X => {j ∈ Sato.levels (5 * X) | 3 ≤ j}
+def Sato.highCount : ℝ → ℝ → ℝ → ℝ :=
+fun X h y => ∑ j ∈ Sato.exponents X, Sato.powerCount X h j y
+def Sato.multiplicityAt : ℝ → ℕ → ℕ → ℝ :=
+fun X j n => ∑ a ∈ Sato.bases X j, if n = a ^ j then 1 else 0
+def Sato.aboveTwo : ℝ → ℕ → ℝ :=
+fun X n => ∑ j ∈ Sato.exponents X, Sato.multiplicityAt X j n
+def Sato.arch : {m : ℕ} → (Fin (m + 1) → ℝ) → ℝ → ℝ :=
+fun {m} b x => (∑ i, x ^ (-b i)) / (x * (1 - (x ^ 2)⁻¹))
+def Sato.once : (ℝ → ℝ) → ℝ → ℝ :=
+fun f x => ∫ (t : ℝ) in 2..x, f t
+def Sato.residue : {m : ℕ} → (Fin (m + 1) → ℝ) → ℝ → ℝ → ℝ :=
+fun {m} b h y => Sato.once (Sato.arch b) (y + h) - Sato.once (Sato.arch b) y
+def Sato.Smooth : (ℝ → ℝ) → Prop :=
+fun W => ∀ (n : ℕ), ContDiff ℝ (↑n) W
+def Sato.Flat : (ℝ → ℝ) → ℝ → Prop :=
+fun W x => W =ᶠ[nhds x] fun x_1 => W x
+def Sato.band : ℝ → ℝ → Set ℝ :=
+fun e r => Set.Icc (e - 2 * r) (e + 2 * r)
+def Sato.curtain : ℝ → ℝ → ℝ → ℝ → ℝ :=
+fun u v r t => Sato.hit (Sato.band u r) t + Sato.hit (Sato.band v r) t
+def Sato.jetBound : ℕ → ℝ :=
+fun n => Classical.choose ⋯
+def Sato.primSin : ℕ → ℕ → ℝ → ℝ :=
+fun m j x => (Real.sin (↑m * x) / ↑m ^ j - Real.sin ((↑m + 2) * x) / (↑m + 2) ^ j) / 2
+def Sato.primCos : ℕ → ℕ → ℝ → ℝ :=
+fun m j x => (Real.cos (↑m * x) / ↑m ^ j - Real.cos ((↑m + 2) * x) / (↑m + 2) ^ j) / 2
+def Sato.ramp : ℝ → ℝ → ℝ → ℝ :=
+fun c r x => (r⁻¹ * (x + -c)).smoothTransition
+structure Sato.Piece (W : ℝ → ℝ) (e r : ℝ) : Prop
+number of parameters: 3
+fields:
+  Sato.Piece.smooth : Sato.Smooth W
+  Sato.Piece.first : Sato.Flat W 0
+  Sato.Piece.last : Sato.Flat W Real.pi
+  Sato.Piece.jet : ∀ (n : ℕ),
+      0 < n → ∀ (t : ℝ), |iteratedDeriv n W t| ≤ Sato.jetBound n * r⁻¹ ^ n * Sato.hit (Sato.band e r) t
+constructor:
+  Sato.Piece.mk {W : ℝ → ℝ} {e r : ℝ} (smooth : Sato.Smooth W) (first : Sato.Flat W 0) (last : Sato.Flat W Real.pi)
+    (jet :
+      ∀ (n : ℕ), 0 < n → ∀ (t : ℝ), |iteratedDeriv n W t| ≤ Sato.jetBound n * r⁻¹ ^ n * Sato.hit (Sato.band e r) t) :
+    Sato.Piece W e r
+structure Sato.Test (W : ℝ → ℝ) (u v r : ℝ) : Prop
+number of parameters: 4
+fields:
+  Sato.Test.smooth : Sato.Smooth W
+  Sato.Test.first : Sato.Flat W 0
+  Sato.Test.last : Sato.Flat W Real.pi
+  Sato.Test.jet : ∀ (n : ℕ), 0 < n → ∀ (t : ℝ), |iteratedDeriv n W t| ≤ Sato.jetBound n * r⁻¹ ^ n * Sato.curtain u v r t
+  Sato.Test.range : ∀ (t : ℝ), W t ∈ Set.Icc 0 1
+  Sato.Test.away : ∀ t ∈ Set.Icc 0 Real.pi, t ∉ Sato.band u r → t ∉ Sato.band v r → W t = Sato.hit (Set.Icc u v) t
+constructor:
+  Sato.Test.mk {W : ℝ → ℝ} {u v r : ℝ} (smooth : Sato.Smooth W) (first : Sato.Flat W 0) (last : Sato.Flat W Real.pi)
+    (jet : ∀ (n : ℕ), 0 < n → ∀ (t : ℝ), |iteratedDeriv n W t| ≤ Sato.jetBound n * r⁻¹ ^ n * Sato.curtain u v r t)
+    (range : ∀ (t : ℝ), W t ∈ Set.Icc 0 1)
+    (away : ∀ t ∈ Set.Icc 0 Real.pi, t ∉ Sato.band u r → t ∉ Sato.band v r → W t = Sato.hit (Set.Icc u v) t) :
+    Sato.Test W u v r
+def Sato.leftRamp : ℝ → ℝ → ℝ → ℝ :=
+fun u r => if u ≤ 2 * r then fun x => 1 else Sato.ramp (u - 2 * r) r
+def Sato.rightRamp : ℝ → ℝ → ℝ → ℝ :=
+fun v r => if Real.pi ≤ v + 2 * r then fun x => 0 else Sato.ramp (v + r) r
+def Sato.outer : ℝ → ℝ → ℝ → ℝ → ℝ :=
+fun u v r => Sato.leftRamp u r - Sato.rightRamp v r
+def Sato.inner : ℝ → ℝ → ℝ → ℝ → ℝ :=
+fun u v r => if v - u ≤ 4 * r then fun x => 0 else Sato.ramp (u + r) r - Sato.ramp (v - 2 * r) r
+def Sato.action : (ℝ → ℝ) → ℕ → (ℝ → ℝ) → ℝ :=
+fun W i g => |∫ (t : ℝ) in 0..Real.pi, iteratedDeriv i W t * g t|
+def Sato.coeffC : ℝ :=
+128 * (Sato.jetBound 1 + Sato.jetBound 5)
+def Sato.weight : ℝ → ℕ → ℝ :=
+fun M m => M⁻¹ * min 1 ((M / ↑m) ^ 4)
+def Sato.neighborhood : Finset ℕ → (ℕ → ℝ) → ℝ → Finset ℕ :=
+fun s γ t => {i ∈ s | |γ i - t| ≤ 1}
+def Sato.LocalCount : Finset ℕ → (ℕ → ℝ) → ℝ → Prop :=
+fun s γ B => ∀ (t : ℝ), ↑(Sato.neighborhood s γ t).card ≤ B
+def Sato.Wide : Finset ℕ → (ℕ → ℝ) → ℝ → Prop :=
+fun s γ V => ∀ i ∈ s, |γ i| ≤ 2 * V
+def Sato.kernel : ℝ → ℝ → ℝ :=
+fun a b => 1 / (1 + |a - b|) ^ 2
+def Sato.shell : Finset ℕ → (ℕ → ℝ) → ℝ → ℕ → Finset ℕ :=
+fun s γ t j => {i ∈ s | ⌊|t - γ i|⌋₊ + 1 = j}
+def Sato.phase : ℝ → ℝ → ℂ :=
+fun g t => Complex.exp (↑(g * t) * Complex.I)
+def Sato.phInt : ℝ → ℝ → ℝ → ℂ :=
+fun g a b => ∫ (t : ℝ) in a..b, Sato.phase g t
+def Sato.packet : Finset ℕ → (ℕ → ℝ) → (ℕ → ℂ) → ℝ → ℂ :=
+fun s γ c t => ∑ i ∈ s, c i * Sato.phase (γ i) t
+def Sato.innerGram : Finset ℕ → (ℕ → ℝ) → (ℕ → ℂ) → ℝ → ℝ :=
+fun s γ c u => ∫ (t : ℝ) in 0..3, ‖Sato.packet s γ c (u + t)‖ ^ 2
+def Sato.entry : (ℕ → ℝ) → (ℕ → ℂ) → ℕ → ℕ → ℂ :=
+fun γ c i j => c i * (starRingEnd ℂ) (c j) * Sato.phInt (γ i - γ j) 0 3
+def Sato.rho : ℝ → ℂ :=
+fun g => 1 / 2 + ↑g * Complex.I
+def Sato.mode : ℝ → ℝ → ℂ :=
+fun g x => Sato.phase g (Real.log x) / ↑√x
+def Sato.primitive : ℝ → ℝ → ℂ :=
+fun g x => ↑√x * Sato.phase g (Real.log x) / Sato.rho g
+def Sato.twice : ℝ → ℝ → ℂ :=
+fun g x => ↑x * Sato.primitive g x / (Sato.rho g + 1)
+def Sato.wave : Finset ℕ → (ℕ → ℝ) → ℝ → ℂ :=
+fun s γ x => ∑ i ∈ s, Sato.mode (γ i) x
+def Sato.strand : Finset ℕ → (ℕ → ℝ) → ℝ → ℂ :=
+fun s γ x => ∑ i ∈ s, Sato.primitive (γ i) x
+def Sato.Z : Finset ℕ → (ℕ → ℝ) → ℝ → ℝ → ℂ :=
+fun s γ h y => Sato.strand s γ (y + h) - Sato.strand s γ y
+def Sato.heightLog : Sato.Curve → ℕ → ℝ → ℝ :=
+fun E m X => Real.log (2 * ↑E.conductor * (↑m + 2) * X)
+def Sato.Density : Sato.Curve → ℕ → ℝ → Finset ℕ → (ℕ → ℝ) → Prop :=
+fun E m K s γ => ∀ (t : ℝ), ↑(Sato.neighborhood s γ t).card ≤ K * Sato.deg m * Sato.heightLog E m (|t| + 3)
+def Sato.localScale : Sato.Curve → ℕ → ℝ → ℝ → ℝ :=
+fun E m K X => 2 * K * Sato.deg m * Sato.heightLog E m X
+def Sato.tariff : ℕ → ℝ :=
+fun j => (3 / 4) ^ j
+def Sato.bandPrice : ℕ → ℝ :=
+fun j => (↑j + 1) ^ 2 / Sato.width j
+def Sato.remCost : ℕ → ℝ :=
+fun j => (2 / 3) ^ j * (3 * ↑j ^ 2 + 18 * ↑j + 45)
+def Sato.basin : Finset ℕ → (ℕ → ℝ) → ℝ → Finset ℕ :=
+fun s γ V => {i ∈ s | |γ i| ≤ V}
+def Sato.outerBand : Finset ℕ → (ℕ → ℝ) → ℝ → ℕ → Finset ℕ :=
+fun s γ V j => {i ∈ s | Sato.width j * V < |γ i| ∧ |γ i| ≤ 2 * (Sato.width j * V)}
+def Sato.smoothZero : Finset ℕ → (ℕ → ℝ) → ℝ → ℝ :=
+fun s γ x => (∑ i ∈ s, Sato.twice (γ i) x).re
+def Sato.rest : {m : ℕ} → (Fin (m + 1) → ℝ) → Finset ℕ → (ℕ → ℝ) → ℝ → ℝ :=
+fun {m} b s γ x => Sato.smoothZero s γ x + Sato.once (Sato.once (Sato.arch b)) x
+def Sato.model : {m : ℕ} → (Fin (m + 1) → ℝ) → Finset ℕ → (ℕ → ℝ) → ℝ → ℝ → ℝ :=
+fun {m} b s γ h y => (Sato.Z s γ h y).re + Sato.residue b h y
+structure Sato.Coefficients (E : Sato.Curve) (m : ℕ) (w : ℕ → ℝ) : Prop
+number of parameters: 3
+fields:
+  Sato.Coefficients.good : ∀ (p : ℕ), E.good p → w p = Real.log ↑p * Sato.character m (E.angle p)
+  Sato.Coefficients.support : ∀ (n : ℕ),
+      w n ≠ 0 → ∃ p j, Nat.Prime p ∧ 0 < j ∧ n = p ^ j ∧ |w n| ≤ Sato.deg m * Real.log ↑p
+constructor:
+  Sato.Coefficients.mk {E : Sato.Curve} {m : ℕ} {w : ℕ → ℝ}
+    (good : ∀ (p : ℕ), E.good p → w p = Real.log ↑p * Sato.character m (E.angle p))
+    (support : ∀ (n : ℕ), w n ≠ 0 → ∃ p j, Nat.Prime p ∧ 0 < j ∧ n = p ^ j ∧ |w n| ≤ Sato.deg m * Real.log ↑p) :
+    Sato.Coefficients E m w
+structure Sato.Expansion (m : ℕ) : Type
+number of parameters: 1
+fields:
+  Sato.Expansion.w : ℕ → ℝ
+  Sato.Expansion.b : Fin (m + 1) → ℝ
+  Sato.Expansion.γ : ℕ → ℝ
+  Sato.Expansion.trunc : ℕ → Finset ℕ
+  Sato.Expansion.intercept : ℝ
+  Sato.Expansion.slope : ℝ
+constructor:
+  Sato.Expansion.mk {m : ℕ} (w : ℕ → ℝ) (b : Fin (m + 1) → ℝ) (γ : ℕ → ℝ) (trunc : ℕ → Finset ℕ) (intercept slope : ℝ) :
+    Sato.Expansion m
+structure Sato.Expansion.Valid {m : ℕ} (D : Sato.Expansion m) (E : Sato.Curve) (K : ℝ) : Prop
+number of parameters: 4
+fields:
+  Sato.Expansion.Valid.localData : Sato.Coefficients E m D.w
+  Sato.Expansion.Valid.shift : ∀ (i : Fin (m + 1)), 0 ≤ D.b i
+  Sato.Expansion.Valid.count : ∀ (n : ℕ), Sato.Density E m K (D.trunc n) D.γ
+  Sato.Expansion.Valid.formula : ∀ (x : ℝ),
+      2 ≤ x →
+        Filter.Tendsto (fun n => Sato.riesz D.w m x + Sato.rest D.b (D.trunc n) D.γ x) Filter.atTop
+          (nhds (D.intercept + D.slope * x))
+constructor:
+  Sato.Expansion.Valid.mk {m : ℕ} {D : Sato.Expansion m} {E : Sato.Curve} {K : ℝ}
+    (localData : Sato.Coefficients E m D.w) (shift : ∀ (i : Fin (m + 1)), 0 ≤ D.b i)
+    (count : ∀ (n : ℕ), Sato.Density E m K (D.trunc n) D.γ)
+    (formula :
+      ∀ (x : ℝ),
+        2 ≤ x →
+          Filter.Tendsto (fun n => Sato.riesz D.w m x + Sato.rest D.b (D.trunc n) D.γ x) Filter.atTop
+            (nhds (D.intercept + D.slope * x))) :
+    D.Valid E K
+def Sato.Analytic : Sato.Curve → ℝ → Prop :=
+fun E K => ∀ (m : ℕ), ∃ D, D.Valid E K
+def Sato.WeakZero : ℝ → (ℕ → ℝ → ℝ) → Prop :=
+fun X F =>
+  ∀ (a d : ℝ),
+    X ≤ a → a ≤ d → d ≤ 4 * X → Filter.Tendsto (fun n => ∫ (y : ℝ) in Set.Icc a d, F n y) Filter.atTop (nhds 0)
+def Sato.zeroDefect : {m : ℕ} → Sato.Expansion m → ℝ → ℝ → ℕ → ℝ → ℝ :=
+fun {m} D X h n y => Sato.raw D.w m X h y + Sato.model D.b (D.trunc n) D.γ h y
+def Sato.rawC : ℝ → ℝ :=
+fun K => 208000000 * K ^ 2 + 24
+def Sato.badLog : Sato.Curve → ℕ → ℝ :=
+fun E n => if n ∈ E.conductor.primeFactors then Real.log ↑n else 0
+def Sato.thrown : Sato.Curve → (ℕ → ℝ) → ℕ → ℝ :=
+fun E w n => if E.good n then 0 else w n
+def Sato.primaryC : ℝ → ℝ :=
+fun K => 2 * Sato.rawC K + 2520588
+def Sato.selbergC : ℝ → ℝ → ℝ :=
+fun A K => Sato.primaryC K * (A + 22) ^ 2
+def Sato.lowScale : ℝ → ℝ → ℝ :=
+fun U l => max 1 (U / l ^ 5)
+def Sato.scale : ℝ → ℝ → ℝ → ℝ :=
+fun U l a => max (Sato.lowScale U l) (U * a / l ^ 9)
+def Sato.Regular : (ℝ → ℝ) → Prop :=
+fun f => ContinuousOn f (Set.Icc 0 Real.pi)
+def Sato.tone : ℕ → ℝ → ℝ :=
+fun m x => Real.sin (Sato.deg m * x)
+def Sato.pairing : (ℝ → ℝ) → (ℝ → ℝ) → ℝ :=
+fun f g => 2 / Real.pi * ∫ (x : ℝ) in Set.Icc 0 Real.pi, f x * g x
+def Sato.projection : (ℕ → ℝ) → ℕ → ℝ → ℝ :=
+fun c n x => ∑ i ∈ Finset.range n, c i * Sato.tone i x
+def Sato.sineKernel : ℕ → ℝ → ℝ → ℝ :=
+fun n x => Sato.projection (fun i => Sato.tone i x) (n + 1)
+def Sato.quotient : (ℝ → ℝ) → ℝ → ℝ → ℝ :=
+fun W x t => dslope W x t * Real.sin t / (2 * dslope Real.cos x t)
+def Sato.expansion : (ℝ → ℝ) → ℕ → ℝ → ℝ :=
+fun W n x => ∑ i ∈ Finset.range (n + 1), Sato.coef W i * Sato.character i x
+def Sato.angularC : ℝ :=
+400000 * Sato.coeffC ^ 2
+def Sato.variance : ℝ → ℕ → (ℕ → ℝ) → ℝ :=
+fun M n F => 1 + F 0 + ∑ m ∈ Finset.Icc 1 n, Sato.weight M m * F m
+def Sato.bulk : ℕ → (ℕ → ℝ) → ℝ :=
+fun n F => 1 + F 0 + ∑ m ∈ Finset.Icc 1 n, 1 / ↑m * F m
+def Sato.cost : ℝ → ℝ → ℕ → (ℕ → ℝ) → ℝ :=
+fun U t n F => Sato.variance (Sato.lowScale U (Sato.sixth t)) n F / t ^ 5 + Sato.bulk n F / t ^ 6
+def Sato.blocks : (ℝ → ℝ → ℝ) → ℕ → ℝ → ℝ :=
+fun F =>
+  Nat.rec (motive := fun x => ℝ → ℝ) (fun y => F y 1 ^ 2) fun j prev y =>
+    F y (Sato.width (j + 1)) ^ 2 + (prev y + prev (y + Sato.width (j + 1)))
+def Sato.pieces : Sato.Curve → ℝ → ℕ → ℕ → ℝ → ℝ :=
+fun E X m j y => Sato.blocks (fun z h => Sato.S E X z h m) j y
+def Sato.peak : Sato.Curve → ℝ → ℕ → ℕ → ℝ → ℝ :=
+fun E X m j y =>
+  (2 * (↑j + 1) * Sato.pieces E X m j y + 32 * Sato.deg m ^ 2 * Sato.T X ^ 2) / (Sato.deg m ^ 2 * Sato.width j)
+def Sato.levelCost : Sato.Curve → ℝ → ℕ → ℝ → ℝ :=
+fun E X j y => Sato.cost (Sato.sixth (Sato.width j)) (Sato.T X) (Sato.cutoff X) fun m => Sato.peak E X m j y
+def Sato.charge : ℝ → ℝ :=
+fun z => 32768 + 32 * Sato.angularC * z
+def Sato.total : Sato.Curve → ℝ → ℝ → ℝ :=
+fun E X y => ∑ j ∈ Sato.levels X, Sato.levelCost E X j y
+def Sato.values : Sato.Curve → ℝ → (ℝ → ℝ → ℝ) → ℝ → Set ℝ :=
+fun E X D y =>
+  {z | ∃ h ∈ Set.Icc 1 X, ∃ u v I, Sato.Window u v I ∧ z = |Sato.err E X y h u v I| ^ 2 / D h (Sato.edge u v) ^ 2}
+def Sato.worst : Sato.Curve → ℝ → (ℝ → ℝ → ℝ) → ℝ → ℝ :=
+fun E X D y => sSup (Sato.values E X D y)
+def Sato.rms : ℝ → (ℝ → ℝ) → ℝ :=
+fun X g => √(1 / X * ∫ (y : ℝ) in Set.Icc X (2 * X), g y)
+structure Sato.Maximum (E : Sato.Curve) (X : ℝ) (D : ℝ → ℝ → ℝ) (C : ℝ) : Prop
+number of parameters: 4
+fields:
+  Sato.Maximum.measurable : Measurable (Sato.worst E X D)
+  Sato.Maximum.bounded : ∀ (y : ℝ), BddAbove (Sato.values E X D y)
+  Sato.Maximum.integrable : MeasureTheory.IntegrableOn (Sato.worst E X D) (Set.Icc X (2 * X)) MeasureTheory.volume
+  Sato.Maximum.estimate : Sato.rms X (Sato.worst E X D) ≤ C
+constructor:
+  Sato.Maximum.mk {E : Sato.Curve} {X : ℝ} {D : ℝ → ℝ → ℝ} {C : ℝ} (measurable : Measurable (Sato.worst E X D))
+    (bounded : ∀ (y : ℝ), BddAbove (Sato.values E X D y))
+    (integrable : MeasureTheory.IntegrableOn (Sato.worst E X D) (Set.Icc X (2 * X)) MeasureTheory.volume)
+    (estimate : Sato.rms X (Sato.worst E X D) ≤ C) : Sato.Maximum E X D C
+def Sato.maxC : ℝ → ℝ :=
+fun K => √(Sato.charge (4050 * K))
+def Sato.orient : Bool → ℝ → ℝ :=
+fun b x => if b = true then x else -x
+def Sato.distance : Bool → ℝ → ℝ :=
+fun b x => if b = true then x else Real.pi - x
+def Sato.front : Bool → ℝ → ℝ :=
+fun b δ => if b = true then 0 else Real.pi - δ
+def Sato.back : Bool → ℝ → ℝ :=
+fun b δ => if b = true then δ else Real.pi
+def Sato.cap : Bool → ℝ → Set ℝ :=
+fun b δ => Set.Icc (Sato.front b δ) (Sato.back b δ)
+def Sato.lowerCap : Bool → ℝ → ℝ → ℝ :=
+fun b r => Sato.inner (Sato.front b (8 * r)) (Sato.back b (8 * r)) r
+def Sato.upperCap : Bool → ℝ → ℝ → ℝ :=
+fun b r => Sato.outer (Sato.front b (16 * r)) (Sato.back b (16 * r)) r
+structure Sato.Radius (X r : ℝ) : Prop
+number of parameters: 2
+fields:
+  Sato.Radius.pos : 0 < r
+  Sato.Radius.small : r ≤ 1 / 8
+  Sato.Radius.range : r⁻¹ ≤ 32 * X
+constructor:
+  Sato.Radius.mk {X r : ℝ} (pos : 0 < r) (small : r ≤ 1 / 8) (range : r⁻¹ ≤ 32 * X) : Sato.Radius X r
+def Sato.critical : ℝ → ℝ → ℝ :=
+fun X h => Sato.sixth (Sato.T X ^ 5 / h)
+def Sato.initial : ℝ → ℝ → ℝ :=
+fun X H => Sato.sixth (Sato.T X) ^ 5 / (16 * Sato.sixth H)
+def Sato.radius : ℝ → ℝ → ℕ → ℝ :=
+fun X H i => Sato.width i * Sato.initial X H
+def Sato.active : ℝ → Finset ℕ :=
+fun X => {j ∈ Sato.levels X | Sato.T X ^ 5 ≤ 2 * Sato.width j}
+def Sato.radii : ℝ → ℝ → Finset ℕ :=
+fun X H => Sato.levels (1 / (8 * Sato.initial X H))
+def Sato.devC : ℝ → ℝ :=
+fun K => 1445 * Sato.angularC * K
+def Sato.energy : Sato.Curve → ℝ → ℝ → ℝ → ℕ → ℝ → ℝ :=
+fun E X H b m y => Sato.S E X (y + b) H m ^ 2 / (Sato.deg m ^ 2 * H)
+def Sato.deviation : Sato.Curve → ℝ → ℝ → ℝ → (ℝ → ℝ) → ℝ → ℝ :=
+fun E X H b W y => Sato.P E X (y + b) H W - H * Sato.coef W 0
+structure Sato.Small (X : ℝ) (s : Set ℝ) (b : ℝ) : Prop
+number of parameters: 3
+fields:
+  Sato.Small.measurable : MeasurableSet s
+  Sato.Small.inside : s ⊆ Set.Icc X (2 * X)
+  Sato.Small.bound : MeasureTheory.volume.real s ≤ b
+constructor:
+  Sato.Small.mk {X : ℝ} {s : Set ℝ} {b : ℝ} (measurable : MeasurableSet s) (inside : s ⊆ Set.Icc X (2 * X))
+    (bound : MeasureTheory.volume.real s ≤ b) : Sato.Small X s b
+def Sato.excess : ℝ → ℝ → (ℝ → ℝ) → Set ℝ :=
+fun X a f => {y | y ∈ Set.Icc X (2 * X) ∧ a < |f y|}
+def Sato.failSet : Sato.Curve → ℝ → ℝ → ℝ → ℝ → (ℝ → ℝ) → Set ℝ :=
+fun E X H r z W => Sato.excess X (H * r ^ 3) (Sato.deviation E X H z W)
+def Sato.failCost : ℝ → ℝ → ℝ → ℝ → ℝ :=
+fun X K H r => Sato.devC K * X * Sato.T X ^ 2 / (H * r ^ 6)
+def Sato.oneSide : Sato.Curve → ℝ → ℝ → ℝ → Bool → Set ℝ :=
+fun E X H r b =>
+  Sato.failSet E X H r 0 (Sato.lowerCap b r) ∪
+    (Sato.failSet E X H r 0 (Sato.upperCap b r) ∪ Sato.failSet E X H r H (Sato.upperCap b r))
+def Sato.twoSides : Sato.Curve → ℝ → ℝ → ℝ → Set ℝ :=
+fun E X H r => Sato.oneSide E X H r true ∪ Sato.oneSide E X H r false
+def Sato.capPrimes : Sato.Curve → ℝ → ℝ → ℝ → Set ℝ → Finset ℕ :=
+fun E X y h I => {p ∈ Sato.primes E X y h | E.angle p ∈ I}
+def Sato.twoSided : Sato.Curve → ℝ → ℝ → ℝ → ℝ → Set ℝ → Prop :=
+fun E X y h δ I =>
+  h * δ ^ 3 / (24576 * Sato.T X) ≤ ↑(Sato.capPrimes E X y h I).card ∧
+    ↑(Sato.capPrimes E X y h I).card ≤ 88004 * h * δ ^ 3 / Sato.T X
+def Sato.scaleSet : Sato.Curve → ℝ → ℝ → Set ℝ :=
+fun E X H => ⋃ i ∈ Sato.radii X H, Sato.twoSides E X H (Sato.radius X H i)
+def Sato.exceptional : Sato.Curve → ℝ → Set ℝ :=
+fun E X => ⋃ j ∈ Sato.active X, Sato.scaleSet E X (Sato.width j)
+def Sato.scaleC : ℝ → ℝ :=
+fun K => 6 * 16 ^ 6 * Sato.devC K
+def Sato.exceptionalC : ℝ → ℝ :=
+fun K => 6 * Sato.scaleC K
+def Sato.signed : Sato.Curve → Bool → ℕ → ℝ :=
+fun E b p => Sato.orient b ↑(E.trace p)
+def Sato.defect : Sato.Curve → Bool → ℕ → ℝ :=
+fun E b p => 2 * √↑p - Sato.signed E b p
+def Sato.atEnd : Sato.Curve → Bool → ℝ → ℝ → ℝ → Prop :=
+fun E b y h D =>
+  ∃ p, E.good p ∧ y < ↑p ∧ ↑p ≤ y + h ∧ 0 < Sato.signed E b p ∧ 0 < Sato.defect E b p ∧ Sato.defect E b p ≤ D
+def Sato.target : ℝ → ℝ → ℝ :=
+fun X h => 2 * √X * h ^ (-(1 / 3)) * Sato.T X ^ (5 / 3)
+def Sato.near : Sato.Curve → ℝ → ℝ → Prop :=
+fun E X C =>
+  ∃ B,
+    Sato.Small X B (C * X / Sato.T X ^ 2) ∧
+      ∀ y ∈ Set.Icc X (2 * X),
+        y ∉ B →
+          ∀ h ∈ Set.Icc (Sato.T X ^ 5) X,
+            (∀ (b : Bool), Sato.atEnd E b y h (Sato.target X h)) ∧
+              ∀ δ ∈ Set.Icc (Sato.critical X h) 1,
+                ∀ (b : Bool) (I : Set ℝ), Sato.Window (Sato.front b δ) (Sato.back b δ) I → Sato.twoSided E X y h δ I
+def Sato.initialNear : Sato.Curve → ℝ → ℝ → Prop :=
+fun E X C =>
+  ∃ B,
+    Sato.Small X B (C * X / Sato.T X ^ 2) ∧
+      ∀ y ∈ Set.Icc X (2 * X),
+        y ∉ B →
+          ∀ h ∈ Set.Icc (Sato.T X ^ 60) X, ∀ (b : Bool), Sato.atEnd E b y h (2 * √X * h ^ (-(1 / 3)) * Sato.T X ^ 16)
+def Sato.hasSign : Sato.Curve → Bool → ℕ → Prop :=
+fun E b p => E.good p ∧ 0 < Sato.signed E b p
+def Sato.emptyAt : Sato.Curve → Bool → ℝ → ℝ → Prop :=
+fun E b y H => ∀ (p : ℕ), y < ↑p → ↑p ≤ y + H → ¬Sato.hasSign E b p
+def Sato.forbidden : Sato.Curve → ℝ → ℝ → Bool → Set ℝ :=
+fun E X H b => Sato.failSet E X H (1 / 16) 0 (Sato.lowerCap b (1 / 16))
+def Sato.voidC : ℝ → ℝ :=
+fun K => 16 ^ 6 * Sato.devC K
+def Sato.signPrimes : Sato.Curve → ℝ → Bool → Finset ℕ :=
+fun E X b => {p ∈ Sato.pool E X | ↑p ∈ Set.Icc X (2 * X) ∧ 0 < Sato.signed E b p}
+def Sato.nodes : Finset ℕ → ℝ → ℕ → ℝ :=
+fun s X x =>
+  match x with
+  | 0 => X
+  | i.succ => if h : i < s.card then ↑((s.orderEmbOfFin ⋯) ⟨i, h⟩) else 2 * X
+def Sato.line : Sato.Curve → ℝ → Bool → ℕ → ℝ :=
+fun E X b => Sato.nodes (Sato.signPrimes E X b) X
+def Sato.gap : (ℕ → ℝ) → ℕ → ℝ :=
+fun p i => p (i + 1) - p i
+def Sato.gapSum : Sato.Curve → ℝ → Bool → ℝ :=
+fun E X b => ∑ i ∈ Finset.range ((Sato.signPrimes E X b).card + 1), Sato.gap (Sato.line E X b) i ^ 2
+def Sato.indices : Sato.Curve → ℝ → Bool → Finset ℕ :=
+fun E X b => Finset.range ((Sato.signPrimes E X b).card + 1)
+def Sato.selected : Sato.Curve → ℝ → Bool → ℝ → Finset ℕ :=
+fun E X b H => {i ∈ Sato.indices E X b | 2 * H ≤ Sato.gap (Sato.line E X b) i ∧ Sato.gap (Sato.line E X b) i < 4 * H}
+def Sato.starts : (ℕ → ℝ) → ℝ → ℕ → Set ℝ :=
+fun p H i => Set.Ico (p i) (p i + H)
+def Sato.gapC : ℝ → ℝ :=
+fun K => 2 + 48 * Sato.voidC K
+def Sato.layer : ℝ → ℕ → ℝ :=
+fun d j => if 2 * Sato.width j ≤ d ∧ d < 4 * Sato.width j then d ^ 2 else 0
+def Sato.DegreeInput : Sato.Curve → ℝ → ℕ → Prop :=
+fun E K m => ∃ D, D.Valid E K
+def Sato.waveTerm : (ℝ → ℝ) → ℕ → ℝ → ℝ :=
+fun W i t => |iteratedDeriv i W t| * |iteratedDeriv (5 - i) Real.sin t|
+def Sato.fifthC : ℝ :=
+16 * ∑ i ∈ Finset.range 6, ↑(Nat.choose 5 i) * Sato.jetBound i
+def Sato.reflect : (ℝ → ℝ) → ℝ → ℝ :=
+fun W x => W (Real.arccos (Real.cos x))
+def Sato.oddWave : (ℝ → ℝ) → ℝ → ℝ :=
+fun W x => Sato.reflect W x * Real.sin x
+def Sato.cubic : ℝ → ℝ → ℕ → ℝ :=
+fun s M m => (s / ↑m + 1 / ↑m ^ 2) / (1 + ↑m / M) ^ 3
+def Sato.damp : ℝ → ℕ → ℝ :=
+fun M m => 1 / (1 + ↑m / M) ^ 3
+def Sato.prefixValues : Sato.Curve → ℝ → ℝ → ℕ → ℝ → Set ℝ :=
+fun E X H m y => {v | ∃ h ∈ Set.Icc 1 H, v = Sato.S E X y h m ^ 2 / (Sato.deg m ^ 2 * H)}
+def Sato.prefixMaximum : Sato.Curve → ℝ → ℝ → ℕ → ℝ → ℝ :=
+fun E X H m y => sSup (Sato.prefixValues E X H m y)
+def Sato.maximalTerm : Sato.Curve → ℝ → ℝ → ℝ → ℝ → ℕ → ℝ → ℝ :=
+fun E X H s M m y => Sato.cubic s M m * Sato.deg m * √(Sato.prefixMaximum E X H m y)
+def Sato.absoluteEnvelope : Sato.Curve → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ :=
+fun E X H s M y => ∑' (i : ℕ), Sato.maximalTerm E X H s M (i + 1) y
+def Sato.finiteEnvelope : Sato.Curve → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ :=
+fun E X H s M y => ∑ m ∈ Finset.Icc 1 (Sato.cutoff X), Sato.maximalTerm E X H s M m y
+def Sato.Article.selected : Sato.Curve → ℝ → ℝ → Set ℝ → Finset ℕ :=
+fun E y h I => {p ∈ Finset.range (⌊y + h⌋₊ + 1) | Nat.Prime p ∧ ¬p ∣ E.conductor ∧ y < ↑p ∧ ↑p ≤ y + h ∧ E.angle p ∈ I}
+def Sato.Article.weighted : Sato.Curve → ℝ → ℝ → Set ℝ → ℝ :=
+fun E y h I => ∑ p ∈ Sato.Article.selected E y h I, Real.log ↑p
+def Sato.Article.ratios : Sato.Curve → ℝ → (ℝ → ℝ → ℝ) → ℝ → Set ℝ :=
+fun E X D y =>
+  {z |
+    ∃ h,
+      1 ≤ h ∧
+        h ≤ X ∧
+          ∃ u v,
+            0 ≤ u ∧
+              u ≤ v ∧
+                v ≤ Real.pi ∧
+                  ∃ I,
+                    Set.Ioo u v ⊆ I ∧
+                      I ⊆ Set.Icc u v ∧
+                        z =
+                          |Sato.Article.weighted E y h I - h * (2 / Real.pi * ∫ (t : ℝ) in u..v, Real.sin t ^ 2)| ^ 2 /
+                            D h (Real.sin u + Real.sin v) ^ 2}
+def Sato.Article.strong : ℝ → ℝ → ℝ → ℝ :=
+fun X h s => √h * Real.log (2 * X) ^ (5 / 2) + h ^ (3 / 4) * s ^ (3 / 2) * Real.log (2 * X) ^ (3 / 2)
+def Sato.Article.common : ℝ → ℝ → ℝ :=
+fun h s => √h + h ^ (3 / 4) * s ^ (3 / 2)
+def Sato.Article.estimate : Sato.Curve → ℝ → (ℝ → ℝ → ℝ) → ℝ → Prop :=
+fun E X D C =>
+  (∀ y ∈ Set.Icc X (2 * X), (Sato.Article.ratios E X D y).Nonempty ∧ BddAbove (Sato.Article.ratios E X D y)) ∧
+    Measurable ((Set.Icc X (2 * X)).indicator fun y => sSup (Sato.Article.ratios E X D y)) ∧
+      MeasureTheory.IntegrableOn (fun y => sSup (Sato.Article.ratios E X D y)) (Set.Icc X (2 * X))
+          MeasureTheory.volume ∧
+        √(1 / X * ∫ (y : ℝ) in Set.Icc X (2 * X), sSup (Sato.Article.ratios E X D y)) ≤ C
+def Sato.Article.bothTraces : Sato.Curve → ℝ → ℝ → ℝ → Prop :=
+fun E y h d =>
+  ∃ p q,
+    p ≠ q ∧
+      Nat.Prime p ∧
+        ¬p ∣ E.conductor ∧
+          Nat.Prime q ∧
+            ¬q ∣ E.conductor ∧
+              y < ↑p ∧
+                ↑p ≤ y + h ∧
+                  y < ↑q ∧
+                    ↑q ≤ y + h ∧
+                      0 < ↑(E.trace p) ∧
+                        ↑(E.trace q) < 0 ∧
+                          0 < 2 * √↑p - ↑(E.trace p) ∧
+                            2 * √↑p - ↑(E.trace p) ≤ d ∧ 0 < 2 * √↑q + ↑(E.trace q) ∧ 2 * √↑q + ↑(E.trace q) ≤ d
+def Sato.Article.counts : Sato.Curve → ℝ → ℝ → ℝ → Prop :=
+fun E X y h =>
+  ∀ (δ : ℝ),
+    (Real.log (2 * X) ^ 5 / h) ^ (1 / 6) ≤ δ →
+      δ ≤ 1 →
+        ∀ (I : Set ℝ),
+          Set.Ioo 0 δ ⊆ I ∧ I ⊆ Set.Icc 0 δ ∨ Set.Ioo (Real.pi - δ) Real.pi ⊆ I ∧ I ⊆ Set.Icc (Real.pi - δ) Real.pi →
+            h * δ ^ 3 / (24576 * Real.log (2 * X)) ≤ ↑(Sato.Article.selected E y h I).card ∧
+              ↑(Sato.Article.selected E y h I).card ≤ 88004 * h * δ ^ 3 / Real.log (2 * X)
+def Sato.Article.ofSign : Sato.Curve → ℝ → ℝ → Finset ℕ :=
+fun E X ε =>
+  {p ∈ Finset.range (⌊2 * X⌋₊ + 1) | Nat.Prime p ∧ ¬p ∣ E.conductor ∧ X ≤ ↑p ∧ ↑p ≤ 2 * X ∧ 0 < ε * ↑(E.trace p)}
+def Sato.Article.withEnds : Finset ℕ → ℝ → ℕ → ℝ :=
+fun s X i => if i = 0 then X else if hi : i - 1 < s.card then ↑((s.orderEmbOfFin ⋯) ⟨i - 1, hi⟩) else 2 * X
+def Sato.Article.squares : Sato.Curve → ℝ → ℝ → ℝ :=
+fun E X ε =>
+  have s := Sato.Article.ofSign E X ε;
+  ∑ i ∈ Finset.range (s.card + 1), (Sato.Article.withEnds s X (i + 1) - Sato.Article.withEnds s X i) ^ 2
+def Sato.Article.internalSquares : Sato.Curve → ℝ → ℝ → ℝ :=
+fun E X ε =>
+  have s := Sato.Article.ofSign E X ε;
+  ∑ i ∈ Finset.Ico 1 s.card, (Sato.Article.withEnds s X (i + 1) - Sato.Article.withEnds s X i) ^ 2
+Sato.T_one {X : ℝ} (hx : 3 ≤ X) : 1 ≤ Sato.T X
+Sato.T_pos {X : ℝ} (hx : 3 ≤ X) : 0 < Sato.T X
+Sato.deg_one (m : ℕ) : 1 ≤ Sato.deg m
+Sato.deg_pos (m : ℕ) : 0 < Sato.deg m
+Sato.edge_mem {u v : ℝ} (hu : 0 ≤ u) (hv : u ≤ v) (hp : v ≤ Real.pi) : Sato.edge u v ∈ Set.Icc 0 2
+Sato.hit_one {I : Set ℝ} {x : ℝ} (h : x ∈ I) : Sato.hit I x = 1
+Sato.hit_zero {I : Set ℝ} {x : ℝ} (h : x ∉ I) : Sato.hit I x = 0
+Sato.hit_mem (I : Set ℝ) (x : ℝ) : Sato.hit I x ∈ Set.Icc 0 1
+Sato.pulse_val (n : ℕ) (h y : ℝ) : Sato.pulse n h y = if y < ↑n ∧ ↑n ≤ y + h then 1 else 0
+Sato.pulse_int (n : ℕ) (h a b : ℝ) : MeasureTheory.IntegrableOn (Sato.pulse n h) (Set.Icc a b) MeasureTheory.volume
+Sato.pulse_mul (n : ℕ) (h : ℝ) (f : ℝ → ℝ) : (fun y => Sato.pulse n h y * f y) = (Set.Ico (↑n - h) ↑n).indicator f
+Sato.pulse_pair (n : ℕ) (h a b : ℝ) (f : ℝ → ℝ) :
+  ∫ (y : ℝ) in Set.Icc a b, Sato.pulse n h y * f y = ∫ (y : ℝ) in Set.Icc (max a (↑n - h)) (min b ↑n), f y
+Sato.pulse_length (n : ℕ) (h a b : ℝ) : ∫ (y : ℝ) in Set.Icc a b, Sato.pulse n h y = max (min b ↑n - max a (↑n - h)) 0
+Sato.pulse_integral {h a b : ℝ} (n : ℕ) (hh : 0 ≤ h) (ha : a ≤ b) :
+  ∫ (y : ℝ) in Set.Icc a b, Sato.pulse n h y = Sato.jump (Sato.hinge n) h a b
+Sato.pulse_mean {h : ℝ} (n : ℕ) (hh : 0 ≤ h) (a b : ℝ) : ∫ (y : ℝ) in Set.Icc a b, Sato.pulse n h y ≤ h
+Sato.box_mono {x y : ℝ} (h : x ≤ y) : Sato.box x ⊆ Sato.box y
+Sato.mem_box {n : ℕ} {x : ℝ} (hx : 0 ≤ x) : n ∈ Sato.box x ↔ ↑n ≤ x
+Sato.riesz_sum (w : ℕ → ℝ) (m : ℕ) {X x : ℝ} (hx : x ≤ 5 * X) :
+  Sato.riesz w m x = ∑ n ∈ Sato.box (5 * X), w n * Sato.hinge n x - Sato.mainTerm m * x ^ 2 / 2
+Sato.raw_int (w : ℕ → ℝ) (m : ℕ) (X h a b : ℝ) :
+  MeasureTheory.IntegrableOn (Sato.raw w m X h) (Set.Icc a b) MeasureTheory.volume
+Sato.raw_jump (w : ℕ → ℝ) (m : ℕ) {X h a b : ℝ} (hh : 0 ≤ h) (hab : a ≤ b) (hb : b + h ≤ 5 * X) :
+  ∫ (y : ℝ) in Set.Icc a b, Sato.raw w m X h y = Sato.jump (Sato.riesz w m) h a b
+Sato.sixth_one {x : ℝ} (h : 1 ≤ x) : 1 ≤ Sato.sixth x
+Sato.sixth_pos {x : ℝ} (h : 1 ≤ x) : 0 < Sato.sixth x
+Sato.sixth_power {x : ℝ} (h : 0 ≤ x) : Sato.sixth x ^ 6 = x
+Sato.sixth_cube {x : ℝ} (h : 0 ≤ x) : Sato.sixth x ^ 3 = √x
+Sato.sixth_le {x : ℝ} (h : 1 ≤ x) : Sato.sixth x ≤ x
+Sato.price_positive {l a : ℝ} (hl : 1 ≤ l) (ha : 0 ≤ a) : 0 < Sato.price l a
+Sato.normal_pos {t h s : ℝ} (ht : 0 < t) (hh : 0 < h) (hs : 0 ≤ s) : 0 < Sato.normal t h s
+Sato.normal_mono {t H h s : ℝ} (ht : 0 < t) (hH : 0 < H) (hh : H ≤ h) (hs : 0 ≤ s) :
+  Sato.normal t H s ≤ Sato.normal t h s
+Sato.normal_identity {t H s : ℝ} (ht : 0 < t) (hH : 0 < H) (hs : 0 ≤ s) :
+  Sato.normal t H s = Sato.sixth H ^ 3 * Sato.price (Sato.sixth t) √(Sato.sixth H * s)
+Sato.normal_common {t h s : ℝ} (ht : 1 ≤ t) (hh : 0 < h) (hs : 0 ≤ s) : Sato.normal t h s ≤ Sato.plain h s * t ^ (5 / 2)
+Sato.power_spacing {X : ℝ} {a b j : ℕ} (hj : 2 ≤ j) (ha : 2 ≤ a) (hb : a < b) (hs : X ≤ ↑a ^ j) : √X + ↑a ^ j ≤ ↑b ^ j
+Sato.ticket_lt {X y : ℝ} {a b j : ℕ} (hx : 0 < X) (hy : X ≤ y) (hj : 2 ≤ j) (ha : 2 ≤ a) (hb : a < b)
+  (hs : y < ↑a ^ j) : Sato.ticket X y j a < Sato.ticket X y j b
+Sato.powerCount_nn (X h : ℝ) (j : ℕ) (y : ℝ) : 0 ≤ Sato.powerCount X h j y
+Sato.powerCount_cap {X y h : ℝ} {j : ℕ} (hx : 0 < X) (hy : X ≤ y) (hj : 2 ≤ j) (hh : 0 ≤ h) :
+  Sato.powerCount X h j y ≤ 1 + h / √X
+Sato.width_one (j : ℕ) : 1 ≤ Sato.width j
+Sato.width_pos (j : ℕ) : 0 < Sato.width j
+Sato.width_succ (j : ℕ) : Sato.width (j + 1) = 2 * Sato.width j
+Sato.width_mem {j : ℕ} {X : ℝ} (hx : 1 ≤ X) : j ∈ Sato.levels X ↔ Sato.width j ≤ X
+Sato.idx_mem {x : ℝ} (hx : 1 ≤ x) : Sato.width (Sato.idx x) ≤ x
+Sato.idx_lt {x : ℝ} (hx : 1 ≤ x) : x < 2 * Sato.width (Sato.idx x)
+Sato.choose_level {x X : ℝ} (hx : 1 ≤ x) (hu : x ≤ X) : ∃ j ∈ Sato.levels X, Sato.width j ≤ x ∧ x < 2 * Sato.width j
+Sato.log_lower {X : ℝ} (hx : 3 ≤ X) : Real.log X ≤ Sato.T X
+Sato.levels_bound {X : ℝ} (hx : 3 ≤ X) : ↑(Sato.levels X).card ≤ 3 * Sato.T X
+Sato.level_bound {j : ℕ} {X : ℝ} (hx : 3 ≤ X) (hj : j ∈ Sato.levels X) : ↑j + 1 ≤ 3 * Sato.T X
+Sato.index_cut {X : ℝ} (_hx : 3 ≤ X) : (32 * X) ^ 3 ≤ ↑(Sato.cutoff X)
+Sato.cut_one {X : ℝ} (hx : 3 ≤ X) : 1 ≤ ↑(Sato.cutoff X)
+Sato.Budget.relax {X Y a b : ℝ} {f : ℝ → ℝ} (hf : Sato.Budget X Y f a) (hx : 0 ≤ X) (h : a ≤ b) : Sato.Budget X Y f b
+Sato.Budget.const {X : ℝ} (hx : 0 ≤ X) (a : ℝ) : Sato.Budget X (2 * X) (fun x => a) a
+Sato.Budget.add {X Y a b : ℝ} {f g : ℝ → ℝ} (hf : Sato.Budget X Y f a) (hg : Sato.Budget X Y g b) :
+  Sato.Budget X Y (fun x => f x + g x) (a + b)
+Sato.Budget.scale {X Y a c : ℝ} {f : ℝ → ℝ} (hf : Sato.Budget X Y f a) (hc : 0 ≤ c) :
+  Sato.Budget X Y (fun x => c * f x) (c * a)
+Sato.Budget.div {X Y a c : ℝ} {f : ℝ → ℝ} (hf : Sato.Budget X Y f a) (hc : 0 ≤ c) :
+  Sato.Budget X Y (fun x => f x / c) (a / c)
+Sato.Budget.sum.{u_1} {X Y : ℝ} {ι : Type u_1} (s : Finset ι) {F : ι → ℝ → ℝ} {B : ι → ℝ}
+  (h : ∀ i ∈ s, Sato.Budget X Y (F i) (B i)) : Sato.Budget X Y (fun x => ∑ i ∈ s, F i x) (∑ i ∈ s, B i)
+Sato.Budget.mono {X Y b : ℝ} {f g : ℝ → ℝ} (hg : Sato.Budget X Y g b) (hf : Measurable f)
+  (h : ∀ x ∈ Set.Icc X Y, 0 ≤ f x ∧ f x ≤ g x) : Sato.Budget X Y f b
+Sato.Budget.shift {X a b : ℝ} {f : ℝ → ℝ} (hf : Sato.Budget X (4 * X) f b) (hn : ∀ (x : ℝ), 0 ≤ f x) (hx : 0 ≤ X)
+  (h0 : 0 ≤ a) (h1 : a ≤ 2 * X) : Sato.Budget X (2 * X) (fun x => f (x + a)) b
+Sato.highCount_nn (X h y : ℝ) : 0 ≤ Sato.highCount X h y
+Sato.high_card {X : ℝ} (hx : 3 ≤ X) : ↑(Sato.exponents X).card ≤ 9 * Sato.T X
+Sato.high_cap {X h y : ℝ} (hx : 3 ≤ X) (hy : X ≤ y) (hh : 0 ≤ h) : Sato.highCount X h y ≤ 9 * Sato.T X * (1 + h / √X)
+Sato.base_card {X : ℝ} {j : ℕ} (hx : 3 ≤ X) (hj : 3 ≤ j) : ↑(Sato.bases X j).card ≤ 3 * Sato.sixth X ^ 2
+Sato.powerCount_int (X h : ℝ) (j : ℕ) :
+  MeasureTheory.IntegrableOn (Sato.powerCount X h j) (Set.Icc X (4 * X)) MeasureTheory.volume
+Sato.high_int (X h : ℝ) : MeasureTheory.IntegrableOn (Sato.highCount X h) (Set.Icc X (4 * X)) MeasureTheory.volume
+Sato.high_mean {X h : ℝ} (hx : 3 ≤ X) (hh : 0 ≤ h) :
+  ∫ (y : ℝ) in Set.Icc X (4 * X), Sato.highCount X h y ≤ 9 * Sato.T X * (3 * Sato.sixth X ^ 2 * h)
+Sato.log_gain_sixth {X : ℝ} (hx : 3 ≤ X) : Sato.T X ^ 2 ≤ 144 * Sato.sixth X
+Sato.grid_sqrt {X h : ℝ} (hx : 3 ≤ X) (hh : 1 ≤ h) (hu : h ≤ X) : 1 + h / √X ≤ 2 * √h
+Sato.high_numeric {X h : ℝ} (hx : 3 ≤ X) (hh : 1 ≤ h) (hu : h ≤ X) :
+  9 * Sato.T X * (1 + h / √X) * (9 * Sato.T X * (3 * Sato.sixth X ^ 2 * h)) ≤ X * (70000 * h)
+Sato.high_meas (X h : ℝ) : Measurable (Sato.highCount X h)
+Sato.high_energy {X h : ℝ} (hx : 3 ≤ X) (hh : 1 ≤ h) (hu : h ≤ X) :
+  Sato.Budget X (4 * X) (fun y => Sato.highCount X h y ^ 2) (70000 * h)
+Sato.mult_nn (X : ℝ) (j n : ℕ) : 0 ≤ Sato.multiplicityAt X j n
+Sato.above_nn (X : ℝ) (n : ℕ) : 0 ≤ Sato.aboveTwo X n
+Sato.mult_sum {X : ℝ} (hx : 0 ≤ X) (j : ℕ) (h y : ℝ) :
+  ∑ n ∈ Sato.box (5 * X), Sato.multiplicityAt X j n * Sato.pulse n h y = Sato.powerCount X h j y
+Sato.above_sum {X : ℝ} (hx : 0 ≤ X) (h y : ℝ) :
+  ∑ n ∈ Sato.box (5 * X), Sato.aboveTwo X n * Sato.pulse n h y = Sato.highCount X h y
+Sato.mult_cost {X : ℝ} {p j : ℕ} (hx : 3 ≤ X) (hp : Nat.Prime p) (hj : 2 ≤ j) (hn : p ^ j ∈ Sato.box (5 * X)) :
+  1 ≤ Sato.multiplicityAt X 2 (p ^ j) + Sato.aboveTwo X (p ^ j) ∧ Real.log ↑p ≤ 3 * Sato.T X
+Sato.denom_pos {x : ℝ} (hx : 1 < x) : 0 < x * (1 - (x ^ 2)⁻¹)
+Sato.arch_cont {m : ℕ} (b : Fin (m + 1) → ℝ) {x : ℝ} (hx : 1 < x) : ContinuousAt (Sato.arch b) x
+Sato.to_once {x : ℝ} {f : ℝ → ℝ} (hc : ∀ (t : ℝ), 1 < t → ContinuousAt f t) (hx : 1 < x) :
+  HasDerivAt (Sato.once f) (f x) x
+Sato.arch_once {m : ℕ} (b : Fin (m + 1) → ℝ) {x : ℝ} (hx : 1 < x) :
+  HasDerivAt (Sato.once (Sato.arch b)) (Sato.arch b x) x
+Sato.arch_twice {m : ℕ} (b : Fin (m + 1) → ℝ) {x : ℝ} (hx : 1 < x) :
+  HasDerivAt (Sato.once (Sato.once (Sato.arch b))) (Sato.once (Sato.arch b) x) x
+Sato.arch_bound {m : ℕ} (b : Fin (m + 1) → ℝ) {x : ℝ} (hb : ∀ (i : Fin (m + 1)), 0 ≤ b i) (hx : 2 ≤ x) :
+  Sato.arch b x ∈ Set.Icc 0 (2 * Sato.deg m / x)
+Sato.res_cont {m : ℕ} (b : Fin (m + 1) → ℝ) {x h : ℝ} (hh : 0 ≤ h) (hx : 1 < x) : ContinuousAt (Sato.residue b h) x
+Sato.res_bound {m : ℕ} (b : Fin (m + 1) → ℝ) {y h : ℝ} (hb : ∀ (i : Fin (m + 1)), 0 ≤ b i) (hy : 3 ≤ y) (hh : 0 ≤ h)
+  (hu : h ≤ y) : |Sato.residue b h y| ≤ 2 * Sato.deg m
+Sato.curtain_nn (u v r t : ℝ) : 0 ≤ Sato.curtain u v r t
+Sato.Smooth.ct {W : ℝ → ℝ} (h : Sato.Smooth W) (n : ℕ) : Continuous (iteratedDeriv n W)
+Sato.Smooth.df {W : ℝ → ℝ} (h : Sato.Smooth W) (n : ℕ) : Differentiable ℝ (iteratedDeriv n W)
+Sato.Smooth.sub {W V : ℝ → ℝ} (h : Sato.Smooth W) (k : Sato.Smooth V) : Sato.Smooth (W - V)
+Sato.Smooth.con {W : ℝ → ℝ} (h : Sato.Smooth W) : Continuous W
+Sato.flat_const (a x : ℝ) : Sato.Flat (fun x => a) x
+Sato.flat_of_local {W : ℝ → ℝ} {x a : ℝ} (h : W =ᶠ[nhds x] fun x => a) : Sato.Flat W x
+Sato.Flat.sub {W V : ℝ → ℝ} {x : ℝ} (h : Sato.Flat W x) (k : Sato.Flat V x) : Sato.Flat (W - V) x
+Sato.iter_const (a x : ℝ) {n : ℕ} (hn : 0 < n) : iteratedDeriv n (fun x => a) x = 0
+Sato.Flat.zero {W : ℝ → ℝ} {x : ℝ} (h : Sato.Flat W x) {n : ℕ} (hn : 0 < n) : iteratedDeriv n W x = 0
+Sato.step_smooth : Sato.Smooth Real.smoothTransition
+Sato.exists_jet_bound (n : ℕ) : ∃ C, 1 ≤ C ∧ ∀ t ∈ Set.Icc 0 1, |iteratedDeriv n Real.smoothTransition t| ≤ C
+Sato.jetBound_one (n : ℕ) : 1 ≤ Sato.jetBound n
+Sato.jetBound_pos (n : ℕ) : 0 < Sato.jetBound n
+Sato.jet_bound (n : ℕ) (t : ℝ) (h : t ∈ Set.Icc 0 1) : |iteratedDeriv n Real.smoothTransition t| ≤ Sato.jetBound n
+Sato.frequency_zero (m : ℕ) : Sato.primCos m 0 = fun x => Real.sin x * Real.sin (Sato.deg m * x)
+Sato.sine_primitive {a : ℝ} (ha : 0 < a) (j : ℕ) (x : ℝ) :
+  HasDerivAt (fun t => Real.sin (a * t) / a ^ (j + 1)) (Real.cos (a * x) / a ^ j) x
+Sato.cosine_primitive {a : ℝ} (ha : 0 < a) (j : ℕ) (x : ℝ) :
+  HasDerivAt (fun t => Real.cos (a * t) / a ^ (j + 1)) (-(Real.sin (a * x) / a ^ j)) x
+Sato.primSin_deriv {m : ℕ} (hm : 0 < m) (j : ℕ) (x : ℝ) : HasDerivAt (Sato.primSin m (j + 1)) (Sato.primCos m j x) x
+Sato.primCos_deriv {m : ℕ} (hm : 0 < m) (j : ℕ) (x : ℝ) : HasDerivAt (Sato.primCos m (j + 1)) (-Sato.primSin m j x) x
+Sato.primSin_zero (m j : ℕ) : Sato.primSin m j 0 = 0
+Sato.primSin_pi (m j : ℕ) : Sato.primSin m j Real.pi = 0
+Sato.primSin_ct (m j : ℕ) : Continuous (Sato.primSin m j)
+Sato.primCos_ct (m j : ℕ) : Continuous (Sato.primCos m j)
+Sato.ramp_smooth (c r : ℝ) : Sato.Smooth (Sato.ramp c r)
+Sato.ramp_mem (c r t : ℝ) : Sato.ramp c r t ∈ Set.Icc 0 1
+Sato.ramp_zero {r c t : ℝ} (hr : 0 < r) (ht : t ≤ c) : Sato.ramp c r t = 0
+Sato.ramp_one {r c t : ℝ} (hr : 0 < r) (ht : c + r ≤ t) : Sato.ramp c r t = 1
+Sato.ramp_order {r c d : ℝ} (hr : 0 < r) (hc : c ≤ d) (t : ℝ) : Sato.ramp d r t ≤ Sato.ramp c r t
+Sato.ramp_flat {r c t : ℝ} (hr : 0 < r) (ht : t ∉ Set.Icc c (c + r)) : Sato.Flat (Sato.ramp c r) t
+Sato.ramp_jet (c r t : ℝ) (n : ℕ) :
+  iteratedDeriv n (Sato.ramp c r) t = r⁻¹ ^ n * iteratedDeriv n Real.smoothTransition (r⁻¹ * (t + -c))
+Sato.constant_piece (e r a : ℝ) (hr : 0 < r) : Sato.Piece (fun x => a) e r
+Sato.ramp_piece {r c e : ℝ} (hr : 0 < r) (hc : 0 < c) (hd : c + r < Real.pi) (hl : e - 2 * r ≤ c)
+  (hu : c + r ≤ e + 2 * r) : Sato.Piece (Sato.ramp c r) e r
+Sato.Test.diff {u v r : ℝ} {f g : ℝ → ℝ} (hf : Sato.Piece f u r) (hg : Sato.Piece g v r)
+  (h : ∀ (t : ℝ), (f - g) t ∈ Set.Icc 0 1)
+  (a : ∀ t ∈ Set.Icc 0 Real.pi, t ∉ Sato.band u r → t ∉ Sato.band v r → (f - g) t = Sato.hit (Set.Icc u v) t) :
+  Sato.Test (f - g) u v r
+Sato.outer_range {u v r : ℝ} (ho : u ≤ v) (hr : 0 < r) (t : ℝ) : Sato.outer u v r t ∈ Set.Icc 0 1
+Sato.outer_one {u v r t : ℝ} (hr : 0 < r) (ht : t ∈ Set.Icc u v) : Sato.outer u v r t = 1
+Sato.outer_major {u v r : ℝ} {I : Set ℝ} (hi : Sato.Window u v I) (hr : 0 < r) (t : ℝ) :
+  Sato.hit I t ≤ Sato.outer u v r t
+Sato.outer_test {u v r : ℝ} (hu : 0 ≤ u) (ho : u ≤ v) (hv : v ≤ Real.pi) (hr : 0 < r) :
+  Sato.Test (Sato.outer u v r) u v r
+Sato.jet_deriv {W : ℝ → ℝ} (hs : Sato.Smooth W) (n : ℕ) (x : ℝ) :
+  HasDerivAt (iteratedDeriv n W) (iteratedDeriv (n + 1) W x) x
+Sato.act_sin {W : ℝ → ℝ} {m : ℕ} (hs : Sato.Smooth W) (hm : 0 < m) (i j : ℕ) :
+  Sato.action W i (Sato.primCos m j) = Sato.action W (i + 1) (Sato.primSin m (j + 1))
+Sato.act_cos {u v r : ℝ} {W : ℝ → ℝ} {m : ℕ} (hw : Sato.Test W u v r) (hm : 0 < m) {i : ℕ} (hi : 0 < i) (j : ℕ) :
+  Sato.action W i (Sato.primSin m j) = Sato.action W (i + 1) (Sato.primCos m (j + 1))
+Sato.coef_first {u v r : ℝ} {W : ℝ → ℝ} {m : ℕ} (hw : Sato.Test W u v r) (hm : 0 < m) :
+  |Sato.coef W m| = 2 / Real.pi * Sato.action W 1 (Sato.primSin m 1)
+Sato.coef_fifth {u v r : ℝ} {W : ℝ → ℝ} {m : ℕ} (hw : Sato.Test W u v r) (hm : 0 < m) :
+  |Sato.coef W m| = 2 / Real.pi * Sato.action W 5 (Sato.primSin m 5)
+Sato.pool_mem {E : Sato.Curve} {X : ℝ} {p : ℕ} (hp : p ∈ Sato.pool E X) : E.good p
+Sato.prime_data {E : Sato.Curve} {X y h : ℝ} {p : ℕ} (hp : p ∈ Sato.primes E X y h) : E.good p ∧ y < ↑p ∧ ↑p ≤ y + h
+Sato.mem_primes {E : Sato.Curve} {X y h : ℝ} {p : ℕ} (hp : E.good p) (hy : y < ↑p) (hh : ↑p ≤ y + h)
+  (hu : y + h ≤ 5 * X) : p ∈ Sato.primes E X y h
+Sato.primes_iff {E : Sato.Curve} {X y h : ℝ} {p : ℕ} (hu : y + h ≤ 5 * X) :
+  p ∈ Sato.primes E X y h ↔ E.good p ∧ y < ↑p ∧ ↑p ≤ y + h
+Sato.pool_le {E : Sato.Curve} {X : ℝ} {p : ℕ} (hx : 0 ≤ X) (hp : p ∈ Sato.pool E X) : ↑p ≤ 5 * X
+Sato.log_pos_good {E : Sato.Curve} {p : ℕ} (hp : E.good p) : 0 < Real.log ↑p
+Sato.log_pool {E : Sato.Curve} {X : ℝ} {p : ℕ} (hx : 3 ≤ X) (hp : p ∈ Sato.pool E X) : Real.log ↑p ≤ 3 * Sato.T X
+Sato.prime_angle {E : Sato.Curve} {X y h : ℝ} {p : ℕ} (hv : E.Valid) (hp : p ∈ Sato.primes E X y h) :
+  E.angle p ∈ Set.Icc 0 Real.pi
+Sato.P_mono {E : Sato.Curve} {X y h : ℝ} {f g : ℝ → ℝ} (hv : E.Valid) (hh : ∀ x ∈ Set.Icc 0 Real.pi, f x ≤ g x) :
+  Sato.P E X y h f ≤ Sato.P E X y h g
+Sato.P_add {E : Sato.Curve} {X y h k : ℝ} (f : ℝ → ℝ) (h0 : 0 ≤ h) (k0 : 0 ≤ k) :
+  Sato.P E X y (h + k) f = Sato.P E X y h f + Sato.P E X (y + h) k f
+Sato.S_add {E : Sato.Curve} {X y h k : ℝ} (m : ℕ) (h0 : 0 ≤ h) (k0 : 0 ≤ k) :
+  Sato.S E X y (h + k) m = Sato.S E X y h m + Sato.S E X (y + h) k m
+Sato.S_zero {E : Sato.Curve} {X y : ℝ} (m : ℕ) : Sato.S E X y 0 m = 0
+Sato.meas_P (E : Sato.Curve) (X h : ℝ) (W : ℝ → ℝ) : Measurable fun y => Sato.P E X y h W
+Sato.meas_S (E : Sato.Curve) (X h : ℝ) (m : ℕ) : Measurable fun y => Sato.S E X y h m
+Sato.sin_nat_bound (n : ℕ) {t : ℝ} (ht : t ∈ Set.Icc 0 Real.pi) : |Real.sin (↑n * t)| ≤ ↑n * Real.sin t
+Sato.character_bound (m : ℕ) {x : ℝ} (hx : x ∈ Set.Ioo 0 Real.pi) : |Sato.character m x| ≤ Sato.deg m
+Sato.character_zero {x : ℝ} (hx : x ∈ Set.Ioo 0 Real.pi) : Sato.character 0 x = 1
+Sato.prime_unique {E : Sato.Curve} {X y h : ℝ} (hh : h < 1) {p q : ℕ} (hp : p ∈ Sato.primes E X y h)
+  (hq : q ∈ Sato.primes E X y h) : p = q
+Sato.S_short {E : Sato.Curve} {X y h : ℝ} (hx : 3 ≤ X) (hv : E.Valid) (h0 : 0 ≤ h) (hh : h < 1) (m : ℕ) :
+  |Sato.S E X y h m| ≤ 4 * Sato.deg m * Sato.T X
+Sato.geometric_loss {q : ℝ} (h0 : 0 ≤ q) (h1 : q ≤ 1) (n : ℕ) : 1 - q ^ n ≤ ↑n * (1 - q)
+Sato.sine_pair {t : ℝ} (ht : t ∈ Set.Icc 0 Real.pi) (a : ℝ) :
+  |Real.sin (a * t) - Real.sin ((a + 2) * t)| ≤ 2 * Real.sin t
+Sato.primSin_estimate {m : ℕ} (hm : 0 < m) (j : ℕ) {t : ℝ} (ht : t ∈ Set.Icc 0 Real.pi) :
+  |Sato.primSin m j t| ≤ (↑j + 1) * Real.sin t / ↑m ^ j
+Sato.sin_distance (x y : ℝ) : |Real.sin x - Real.sin y| ≤ |x - y|
+Sato.sin_at_band {e r t : ℝ} (ht : t ∈ Sato.band e r) : Real.sin t ≤ Real.sin e + 2 * r
+Sato.edge_band {u v r t : ℝ} (hu : 0 ≤ u) (ho : u ≤ v) (hv : v ≤ Real.pi) (ht : t ∈ Sato.band u r ∨ t ∈ Sato.band v r) :
+  Real.sin t ≤ Sato.edge u v + 2 * r
+Sato.curtain_pos {u v r t : ℝ} (ht : t ∈ Sato.band u r ∨ t ∈ Sato.band v r) : 1 ≤ Sato.curtain u v r t
+Sato.curtain_vanish {u v r t : ℝ} (ht : ¬(t ∈ Sato.band u r ∨ t ∈ Sato.band v r)) : Sato.curtain u v r t = 0
+Sato.band_int (e r : ℝ) : MeasureTheory.IntegrableOn (Sato.hit (Sato.band e r)) (Set.Icc 0 Real.pi) MeasureTheory.volume
+Sato.band_cost (e : ℝ) {r : ℝ} (hr : 0 < r) : ∫ (t : ℝ) in Set.Icc 0 Real.pi, Sato.hit (Sato.band e r) t ≤ 4 * r
+Sato.curtain_cost (u v : ℝ) {r : ℝ} (hr : 0 < r) : ∫ (t : ℝ) in Set.Icc 0 Real.pi, Sato.curtain u v r t ≤ 8 * r
+Sato.area_bound {u v r C : ℝ} {F : ℝ → ℝ} (hr : 0 < r) (hc : 0 ≤ C)
+  (hf : MeasureTheory.IntegrableOn F (Set.Icc 0 Real.pi) MeasureTheory.volume)
+  (h : ∀ t ∈ Set.Icc 0 Real.pi, |F t| ≤ C * Sato.curtain u v r t) : ∫ (t : ℝ) in Set.Icc 0 Real.pi, |F t| ≤ C * (8 * r)
+Sato.area_abs {u v r C : ℝ} {F : ℝ → ℝ} (hr : 0 < r) (hc : 0 ≤ C)
+  (hf : MeasureTheory.IntegrableOn F (Set.Icc 0 Real.pi) MeasureTheory.volume)
+  (h : ∀ t ∈ Set.Icc 0 Real.pi, |F t| ≤ C * Sato.curtain u v r t) : |∫ (t : ℝ) in 0..Real.pi, F t| ≤ C * (8 * r)
+Sato.coef_mass (W : ℝ → ℝ) : Sato.coef W 0 = 2 / Real.pi * ∫ (t : ℝ) in Set.Icc 0 Real.pi, W t * Real.sin t ^ 2
+Sato.coef_hit {u v : ℝ} (hu : 0 ≤ u) (ho : u ≤ v) (hv : v ≤ Real.pi) :
+  Sato.coef (Sato.hit (Set.Icc u v)) 0 = Sato.mass u v
+Sato.normal_range : 2 / Real.pi ∈ Set.Icc (1 / 2) 1
+Sato.coef_mass_range {u v r : ℝ} {W : ℝ → ℝ} (hw : Sato.Test W u v r) : Sato.coef W 0 ∈ Set.Icc 0 1
+Sato.mass_error {u v r : ℝ} {W : ℝ → ℝ} (hw : Sato.Test W u v r) (hu : 0 ≤ u) (ho : u ≤ v) (hv : v ≤ Real.pi)
+  (hr : 0 < r) : |Sato.coef W 0 - Sato.mass u v| ≤ 64 * (Sato.edge u v ^ 2 * r + r ^ 3)
+Sato.jet_sine_est {u v r t : ℝ} {W : ℝ → ℝ} {m j : ℕ} (hw : Sato.Test W u v r) (hu : 0 ≤ u) (ho : u ≤ v)
+  (hv : v ≤ Real.pi) (hr : 0 < r) (hj : 0 < j) (hm : 0 < m) (ht : t ∈ Set.Icc 0 Real.pi) :
+  |iteratedDeriv j W t * Sato.primSin m j t| ≤
+    Sato.jetBound j * r⁻¹ ^ j * ((↑j + 1) * (Sato.edge u v + 2 * r) / ↑m ^ j) * Sato.curtain u v r t
+Sato.jet_est {u v r : ℝ} {W : ℝ → ℝ} {m j : ℕ} (hw : Sato.Test W u v r) (hu : 0 ≤ u) (ho : u ≤ v) (hv : v ≤ Real.pi)
+  (hr : 0 < r) (hj : 0 < j) (hm : 0 < m) :
+  2 / Real.pi * Sato.action W j (Sato.primSin m j) ≤
+    Sato.jetBound j * r⁻¹ ^ j * ((↑j + 1) * (Sato.edge u v + 2 * r) / ↑m ^ j) * (8 * r)
+Sato.coeffC_one : 1 ≤ Sato.coeffC
+Sato.coeffC_pos : 0 < Sato.coeffC
+Sato.low_coefficient {u v r : ℝ} {W : ℝ → ℝ} {m : ℕ} (hw : Sato.Test W u v r) (hu : 0 ≤ u) (ho : u ≤ v)
+  (hv : v ≤ Real.pi) (hr : 0 < r) (hm : 0 < m) : |Sato.coef W m| ≤ Sato.coeffC * (Sato.edge u v + r) / ↑m
+Sato.high_coefficient {u v r : ℝ} {W : ℝ → ℝ} {m : ℕ} (hw : Sato.Test W u v r) (hu : 0 ≤ u) (ho : u ≤ v)
+  (hv : v ≤ Real.pi) (hr : 0 < r) (hm : 0 < m) :
+  |Sato.coef W m| ≤ Sato.coeffC * (Sato.edge u v + r) / ↑m * (r⁻¹ / ↑m) ^ 4
+Sato.weight_nn {M : ℝ} (hM : 0 < M) (m : ℕ) : 0 ≤ Sato.weight M m
+Sato.weight_plateau {M : ℝ} (hM : 0 < M) (m : ℕ) : Sato.weight M m ≤ M⁻¹
+Sato.weight_decay {M : ℝ} (hM : 0 < M) (m : ℕ) : Sato.weight M m ≤ M ^ 3 / ↑m ^ 4
+Sato.weight_degree {M : ℝ} (hM : 0 < M) {m : ℕ} (hm : 0 < m) : Sato.weight M m ≤ 1 / ↑m
+Sato.coef_min {u v r : ℝ} {W : ℝ → ℝ} {m : ℕ} (hw : Sato.Test W u v r) (hu : 0 ≤ u) (ho : u ≤ v) (hv : v ≤ Real.pi)
+  (hr : 0 < r) (hm : 0 < m) : |Sato.coef W m| ≤ Sato.coeffC * (Sato.edge u v + r) / ↑m * min 1 ((r⁻¹ / ↑m) ^ 4)
+Sato.weighted_coef {u v M : ℝ} {W : ℝ → ℝ} {m : ℕ} (hw : Sato.Test W u v M⁻¹) (hu : 0 ≤ u) (ho : u ≤ v)
+  (hv : v ≤ Real.pi) (hM : 0 < M) (hm : 0 < m) :
+  |Sato.coef W m| * Sato.deg m ≤ 2 * Sato.coeffC * (1 + Sato.edge u v * M) * Sato.weight M m
+Sato.sum_split {k n : ℕ} (h : k ≤ n) (f : ℕ → ℝ) :
+  ∑ i ∈ Finset.Icc 1 n, f i = ∑ i ∈ Finset.Icc 1 k, f i + ∑ i ∈ Finset.Icc (k + 1) n, f i
+Sato.reciprocal_squares {k n : ℕ} (hk : 1 ≤ k) (h : k ≤ n) : ∑ i ∈ Finset.Icc (k + 1) n, 1 / ↑i ^ 2 ≤ 1 / ↑k - 1 / ↑n
+Sato.reciprocal_two (n : ℕ) : ∑ i ∈ Finset.Icc 1 n, 1 / ↑i ^ 2 ≤ 2
+Sato.weight_first {M : ℝ} (hM : 0 < M) {n : ℕ} (h : ↑n ≤ M) : ∑ m ∈ Finset.Icc 1 n, Sato.weight M m ≤ 1
+Sato.weight_after {M : ℝ} (hM : 0 < M) {m : ℕ} (h : M < ↑m) : Sato.weight M m ≤ M / ↑m ^ 2
+Sato.weight_total {M : ℝ} (hM : 1 ≤ M) (n : ℕ) : ∑ m ∈ Finset.Icc 1 n, Sato.weight M m ≤ 3
+Sato.kernel_nn (a b : ℝ) : 0 ≤ Sato.kernel a b
+Sato.kernel_sym (a b : ℝ) : Sato.kernel a b = Sato.kernel b a
+Sato.frequency_size {s : Finset ℕ} {γ : ℕ → ℝ} {B V : ℝ} (hb : 0 ≤ B) (hv : 1 ≤ V) (hw : Sato.Wide s γ V)
+  (hl : Sato.LocalCount s γ B) : ↑s.card ≤ 5 * V * B
+Sato.shell_size {s : Finset ℕ} {γ : ℕ → ℝ} {B : ℝ} (hl : Sato.LocalCount s γ B) (t : ℝ) (j : ℕ) :
+  ↑(Sato.shell s γ t j).card ≤ 2 * B
+Sato.kernel_row {s : Finset ℕ} {γ : ℕ → ℝ} {B V : ℝ} (hb : 0 ≤ B) (hw : Sato.Wide s γ V) (hl : Sato.LocalCount s γ B)
+  {i : ℕ} (hi : i ∈ s) : ∑ l ∈ s, Sato.kernel (γ i) (γ l) ≤ 4 * B
+Sato.kernel_sum {s : Finset ℕ} {γ : ℕ → ℝ} {B V : ℝ} (hb : 0 ≤ B) (hv : 1 ≤ V) (hw : Sato.Wide s γ V)
+  (hl : Sato.LocalCount s γ B) : ∑ i ∈ s, ∑ l ∈ s, Sato.kernel (γ i) (γ l) ≤ 20 * V * B ^ 2
+Sato.phase_norm (g t : ℝ) : ‖Sato.phase g t‖ = 1
+Sato.phase_cont (g : ℝ) : Continuous (Sato.phase g)
+Sato.phase_add (g t u : ℝ) : Sato.phase g (t + u) = Sato.phase g t * Sato.phase g u
+Sato.phase_pair (g h t : ℝ) : Sato.phase g t * (starRingEnd ℂ) (Sato.phase h t) = Sato.phase (g - h) t
+Sato.phase_deriv (g t : ℝ) : HasDerivAt (Sato.phase g) (Sato.phase g t * (↑g * Complex.I)) t
+Sato.phase_integral (g a b : ℝ) (hab : |b - a| ≤ 3) : ‖Sato.phInt g a b‖ ≤ 6 / (1 + |g|)
+Sato.packet_cont (s : Finset ℕ) (γ : ℕ → ℝ) (c : ℕ → ℂ) : Continuous (Sato.packet s γ c)
+Sato.packet_sq (s : Finset ℕ) (γ : ℕ → ℝ) (c : ℕ → ℂ) (t : ℝ) :
+  ↑(‖Sato.packet s γ c t‖ ^ 2) = ∑ i ∈ s, ∑ j ∈ s, c i * (starRingEnd ℂ) (c j) * Sato.phase (γ i - γ j) t
+Sato.packet_shift (s : Finset ℕ) (γ : ℕ → ℝ) (c : ℕ → ℂ) (u : ℝ) :
+  ↑(∫ (t : ℝ) in 0..3, ‖Sato.packet s γ c (u + t)‖ ^ 2) =
+    ∑ i ∈ s, ∑ j ∈ s, c i * (starRingEnd ℂ) (c j) * Sato.phInt (γ i - γ j) 0 3 * Sato.phase (γ i - γ j) u
+Sato.innerGram_cont (s : Finset ℕ) (γ : ℕ → ℝ) (c : ℕ → ℂ) : Continuous (Sato.innerGram s γ c)
+Sato.doubleGram (s : Finset ℕ) (γ : ℕ → ℝ) (c : ℕ → ℂ) :
+  ↑(∫ (u : ℝ) in -1..0, Sato.innerGram s γ c u) = ∑ i ∈ s, ∑ j ∈ s, Sato.entry γ c i j * Sato.phInt (γ i - γ j) (-1) 0
+Sato.log_five : Real.log 5 ≤ 2
+Sato.packet_cover (s : Finset ℕ) (γ : ℕ → ℝ) (c : ℕ → ℂ) :
+  ∫ (t : ℝ) in 0..Real.log 5, ‖Sato.packet s γ c t‖ ^ 2 ≤ ∫ (u : ℝ) in -1..0, Sato.innerGram s γ c u
+Sato.major_entry (c : ℕ → ℂ) (γ : ℕ → ℝ) (i j : ℕ) :
+  ‖Sato.entry γ c i j * Sato.phInt (γ i - γ j) (-1) 0‖ ≤
+    18 * (‖c i‖ ^ 2 * Sato.kernel (γ i) (γ j) + ‖c j‖ ^ 2 * Sato.kernel (γ j) (γ i))
+Sato.gram_squares {s : Finset ℕ} {γ : ℕ → ℝ} {V B : ℝ} (c : ℕ → ℂ) (hb : 0 ≤ B) (hw : Sato.Wide s γ V)
+  (hl : Sato.LocalCount s γ B) : ∫ (t : ℝ) in 0..Real.log 5, ‖Sato.packet s γ c t‖ ^ 2 ≤ 144 * B * ∑ i ∈ s, ‖c i‖ ^ 2
+Sato.log_squares {s : Finset ℕ} {γ : ℕ → ℝ} {V B : ℝ} (c : ℕ → ℂ) {X : ℝ} (hx : 0 < X) (hb : 0 ≤ B)
+  (hw : Sato.Wide s γ V) (hl : Sato.LocalCount s γ B) :
+  Sato.Budget X (5 * X) (fun x => ‖Sato.packet s γ c (Real.log (x / X))‖ ^ 2) (720 * B * ∑ i ∈ s, ‖c i‖ ^ 2)
+Sato.log_packet {s : Finset ℕ} {γ : ℕ → ℝ} {c : ℕ → ℂ} {V B C X : ℝ} (hx : 0 < X) (hv : 1 ≤ V) (hb : 0 ≤ B)
+  (hw : Sato.Wide s γ V) (hl : Sato.LocalCount s γ B) (hc : ∀ i ∈ s, ‖c i‖ ≤ C) :
+  Sato.Budget X (5 * X) (fun x => ‖Sato.packet s γ c (Real.log x)‖ ^ 2) (3600 * V * B ^ 2 * C ^ 2)
+Sato.rho_ne (g : ℝ) : Sato.rho g ≠ 0
+Sato.shift_ne (g : ℝ) : Sato.rho g + 1 ≠ 0
+Sato.rho_norm (g : ℝ) : |g| ≤ ‖Sato.rho g‖
+Sato.primitive_deriv {x : ℝ} (g : ℝ) (hx : 0 < x) : HasDerivAt (Sato.primitive g) (Sato.mode g x) x
+Sato.twice_deriv {x : ℝ} (g : ℝ) (hx : 0 < x) : HasDerivAt (Sato.twice g) (Sato.primitive g x) x
+Sato.short_cauchy {h : ℝ} (hh : 0 < h) {f : ℝ → ℂ} (hf : ContinuousOn f (Set.Icc 0 h)) :
+  ‖∫ (t : ℝ) in Set.Icc 0 h, f t‖ ^ 2 ≤ h * ∫ (t : ℝ) in Set.Icc 0 h, ‖f t‖ ^ 2
+Sato.Budget.shift_five {h X B : ℝ} {f : ℝ → ℝ} (hf : Sato.Budget X (5 * X) f B) (hn : ∀ (x : ℝ), 0 ≤ f x) (hx : 0 ≤ X)
+  (h0 : 0 ≤ h) (h1 : h ≤ X) : Sato.Budget X (4 * X) (fun x => f (x + h)) B
+Sato.Budget.short_average {h X B : ℝ} {f : ℝ → ℂ} (hf : Sato.Budget X (5 * X) (fun x => ‖f x‖ ^ 2) B)
+  (hc : ContinuousOn f (Set.Icc X (5 * X))) (hx : 0 < X) (h0 : 0 < h) (h1 : h ≤ X) :
+  Sato.Budget X (4 * X) (fun y => h * ∫ (t : ℝ) in Set.Icc 0 h, ‖f (y + t)‖ ^ 2) (h ^ 2 * B)
+Sato.mode_cont {x : ℝ} (g : ℝ) (hx : 0 < x) : ContinuousAt (Sato.mode g) x
+Sato.wave_cont (s : Finset ℕ) (γ : ℕ → ℝ) {x : ℝ} (hx : 0 < x) : ContinuousAt (Sato.wave s γ) x
+Sato.strand_cont (s : Finset ℕ) (γ : ℕ → ℝ) {x : ℝ} (hx : 0 < x) : ContinuousAt (Sato.strand s γ) x
+Sato.Z_cont (s : Finset ℕ) (γ : ℕ → ℝ) {x h : ℝ} (hh : 0 ≤ h) (hx : 0 < x) : ContinuousAt (Sato.Z s γ h) x
+Sato.Z_integral (s : Finset ℕ) (γ : ℕ → ℝ) {h y : ℝ} (hh : 0 ≤ h) (hy : 0 < y) :
+  Sato.Z s γ h y = ∫ (t : ℝ) in Set.Icc 0 h, Sato.wave s γ (y + t)
+Sato.wave_packet (s : Finset ℕ) (γ : ℕ → ℝ) (x : ℝ) : Sato.wave s γ x = Sato.packet s γ (fun x => 1) (Real.log x) / ↑√x
+Sato.strand_packet (s : Finset ℕ) (γ : ℕ → ℝ) (x : ℝ) :
+  Sato.strand s γ x = ↑√x * Sato.packet s γ (fun i => (Sato.rho (γ i))⁻¹) (Real.log x)
+Sato.Budget.continuous_mono {X Y B : ℝ} {f g : ℝ → ℝ} (hb : Sato.Budget X Y g B) (hc : ContinuousOn f (Set.Icc X Y))
+  (h : ∀ x ∈ Set.Icc X Y, f x ≤ g x) : Sato.Budget X Y f B
+Sato.low_packet {s : Finset ℕ} {γ : ℕ → ℝ} {X V B : ℝ} (hx : 0 < X) (hv : 1 ≤ V) (hb : 0 ≤ B) (hw : Sato.Wide s γ V)
+  (hl : Sato.LocalCount s γ B) : Sato.Budget X (5 * X) (fun x => ‖Sato.wave s γ x‖ ^ 2) (3600 * V * B ^ 2 / X)
+Sato.low_budget {s : Finset ℕ} {γ : ℕ → ℝ} {X h B : ℝ} (hx : 0 < X) (hh : 0 < h) (hx' : h ≤ X) (hb : 0 ≤ B)
+  (hw : Sato.Wide s γ (X / h)) (hl : Sato.LocalCount s γ B) :
+  Sato.Budget X (4 * X) (fun y => ‖Sato.Z s γ h y‖ ^ 2) (3600 * h * B ^ 2)
+Sato.high_packet {s : Finset ℕ} {γ : ℕ → ℝ} {X V B : ℝ} (hx : 0 < X) (hv : 1 ≤ V) (hb : 0 ≤ B) (hw : Sato.Wide s γ V)
+  (hl : Sato.LocalCount s γ B) (ha : ∀ i ∈ s, V ≤ |γ i|) :
+  Sato.Budget X (5 * X) (fun x => ‖Sato.strand s γ x‖ ^ 2) (18000 * X * B ^ 2 / V)
+Sato.high_budget {s : Finset ℕ} {γ : ℕ → ℝ} {X h V B : ℝ} (hx : 0 < X) (hh : 0 < h) (hx' : h ≤ X) (hv : 1 ≤ V)
+  (hb : 0 ≤ B) (hw : Sato.Wide s γ V) (hl : Sato.LocalCount s γ B) (ha : ∀ i ∈ s, V ≤ |γ i|) :
+  Sato.Budget X (4 * X) (fun y => ‖Sato.Z s γ h y‖ ^ 2) (72000 * X * B ^ 2 / V)
+Sato.height_eq {E : Sato.Curve} {X : ℝ} (he : E.Valid) (hx : 0 < X) (m : ℕ) :
+  Sato.heightLog E m X = Sato.T X + Real.log ↑E.conductor + Real.log (↑m + 2)
+Sato.T_height {E : Sato.Curve} {X : ℝ} (he : E.Valid) (hx : 3 ≤ X) (m : ℕ) : Sato.T X ≤ Sato.heightLog E m X
+Sato.cond_height {E : Sato.Curve} {X : ℝ} (he : E.Valid) (hx : 3 ≤ X) (m : ℕ) :
+  Real.log ↑E.conductor ≤ Sato.heightLog E m X
+Sato.degree_log {X : ℝ} {m : ℕ} (hx : 3 ≤ X) (hm : m ≤ Sato.cutoff X) : Real.log (↑m + 2) ≤ 21 * Sato.T X
+Sato.height_uniform {E : Sato.Curve} {X A : ℝ} {m : ℕ} (hr : Sato.Region A X E) (hm : m ≤ Sato.cutoff X) :
+  Sato.heightLog E m X ≤ (A + 22) * Sato.T X
+Sato.log_gain {E : Sato.Curve} {X : ℝ} (he : E.Valid) (hx : 3 ≤ X) {t : ℝ} (j : ℕ) (ht : |t| + 3 ≤ 6 * Sato.width j * X)
+  (m : ℕ) : Sato.heightLog E m (|t| + 3) ≤ 2 * (↑j + 1) * Sato.heightLog E m X
+Sato.localScale_nn {E : Sato.Curve} {X K : ℝ} (he : E.Valid) (hx : 3 ≤ X) (hk : 0 ≤ K) (m : ℕ) :
+  0 ≤ Sato.localScale E m K X
+Sato.Density.band {E : Sato.Curve} {X h K : ℝ} {m : ℕ} {s s' : Finset ℕ} {γ : ℕ → ℝ} (he : E.Valid) (hx : 3 ≤ X)
+  (hk : 0 ≤ K) (hh : 1 ≤ h) (hd : Sato.Density E m K s γ) (hs : s' ⊆ s) {j : ℕ}
+  (hw : Sato.Wide s' γ (Sato.width j * (X / h))) : Sato.LocalCount s' γ ((↑j + 1) * Sato.localScale E m K X)
+Sato.weighted_cauchy.{u_1} {ι : Type u_1} (s : Finset ι) (w g : ι → ℝ) (hw : ∀ i ∈ s, 0 ≤ w i) :
+  (∑ i ∈ s, w i * g i) ^ 2 ≤ (∑ i ∈ s, w i) * ∑ i ∈ s, w i * g i ^ 2
+Sato.weighted_squares.{u_1} {ι : Type u_1} (s : Finset ι) (w R F : ι → ℝ) {L B : ℝ} (hL : 0 ≤ L) (hB : 0 ≤ B)
+  (hw : ∀ i ∈ s, 0 ≤ w i) (hf : ∀ i ∈ s, 0 ≤ F i) (he : ∀ i ∈ s, R i ^ 2 ≤ (L * w i) ^ 2 * (B * F i))
+  (h : ∑ i ∈ s, w i ≤ 3) : (∑ i ∈ s, R i) ^ 2 ≤ 3 * L ^ 2 * B * ∑ i ∈ s, w i * F i
+Sato.square_three (a b c : ℝ) : (a + b + c) ^ 2 ≤ 3 * (a ^ 2 + b ^ 2 + c ^ 2)
+Sato.square_pair (a b : ℝ) : (a + b) ^ 2 ≤ 2 * (a ^ 2 + b ^ 2)
+Sato.tariff_pos (j : ℕ) : 0 < Sato.tariff j
+Sato.tariff_total (n : ℕ) : ∑ j ∈ Finset.range n, Sato.tariff j ≤ 4
+Sato.price_step (j : ℕ) : Sato.bandPrice j / Sato.tariff j = Sato.remCost j - Sato.remCost (j + 1)
+Sato.price_total (n : ℕ) : ∑ j ∈ Finset.range n, Sato.bandPrice j / Sato.tariff j ≤ 45
+Sato.norm_packet_sum (n : ℕ) (z : ℕ → ℂ) :
+  ‖∑ j ∈ Finset.range n, z j‖ ^ 2 ≤ 4 * ∑ j ∈ Finset.range n, ‖z j‖ ^ 2 / Sato.tariff j
+Sato.sum_budget {X B : ℝ} {z : ℕ → ℝ → ℂ} (hx : 0 < X) (hb : 0 ≤ B) (n : ℕ)
+  (hc : ∀ (j : ℕ), ContinuousOn (z j) (Set.Icc X (4 * X)))
+  (hi : ∀ (j : ℕ), Sato.Budget X (4 * X) (fun y => ‖z j y‖ ^ 2) (B * Sato.bandPrice j)) :
+  Sato.Budget X (4 * X) (fun y => ‖∑ j ∈ Finset.range n, z j y‖ ^ 2) (180 * B)
+Sato.Z_split (s : Finset ℕ) (γ : ℕ → ℝ) (V h y : ℝ) (hv : 0 ≤ V) (j : ℕ) :
+  Sato.Z (Sato.basin s γ (Sato.width (j + 1) * V)) γ h y =
+    Sato.Z (Sato.basin s γ (Sato.width j * V)) γ h y + Sato.Z (Sato.outerBand s γ V j) γ h y
+Sato.Z_divide (s : Finset ℕ) (γ : ℕ → ℝ) (V h y : ℝ) (hv : 0 ≤ V) (n : ℕ) :
+  Sato.Z (Sato.basin s γ (Sato.width n * V)) γ h y =
+    Sato.Z (Sato.basin s γ V) γ h y + ∑ j ∈ Finset.range n, Sato.Z (Sato.outerBand s γ V j) γ h y
+Sato.Z_all (s : Finset ℕ) (γ : ℕ → ℝ) (V h : ℝ) (hv : 1 ≤ V) :
+  ∃ n,
+    ∀ (y : ℝ),
+      Sato.Z s γ h y = Sato.Z (Sato.basin s γ V) γ h y + ∑ j ∈ Finset.range n, Sato.Z (Sato.outerBand s γ V j) γ h y
+Sato.outer_budget {s : Finset ℕ} {γ : ℕ → ℝ} {E : Sato.Curve} {K X h : ℝ} {m : ℕ} (he : E.Valid) (hx : 3 ≤ X)
+  (hk : 0 ≤ K) (hh : 1 ≤ h) (hx' : h ≤ X) (hd : Sato.Density E m K s γ) (j : ℕ) :
+  Sato.Budget X (4 * X) (fun y => ‖Sato.Z (Sato.outerBand s γ (X / h) j) γ h y‖ ^ 2)
+    (72000 * h * Sato.localScale E m K X ^ 2 * Sato.bandPrice j)
+Sato.inner_budget {s : Finset ℕ} {γ : ℕ → ℝ} {E : Sato.Curve} {K X h : ℝ} {m : ℕ} (he : E.Valid) (hx : 3 ≤ X)
+  (hk : 0 ≤ K) (hh : 1 ≤ h) (hx' : h ≤ X) (hd : Sato.Density E m K s γ) :
+  Sato.Budget X (4 * X) (fun y => ‖Sato.Z (Sato.basin s γ (X / h)) γ h y‖ ^ 2) (3600 * h * Sato.localScale E m K X ^ 2)
+Sato.zero_budget {s : Finset ℕ} {γ : ℕ → ℝ} {E : Sato.Curve} {K X h : ℝ} {m : ℕ} (he : E.Valid) (hx : 3 ≤ X)
+  (hk : 0 ≤ K) (hh : 1 ≤ h) (hx' : h ≤ X) (hd : Sato.Density E m K s γ) :
+  Sato.Budget X (4 * X) (fun y => ‖Sato.Z s γ h y‖ ^ 2)
+    (104000000 * K ^ 2 * Sato.deg m ^ 2 * h * Sato.heightLog E m X ^ 2)
+Sato.real_deriv {f : ℝ → ℂ} {f' : ℂ} {x : ℝ} (hf : HasDerivAt f f' x) : HasDerivAt (fun t => (f t).re) f'.re x
+Sato.rest_deriv {m : ℕ} (b : Fin (m + 1) → ℝ) (s : Finset ℕ) (γ : ℕ → ℝ) {x : ℝ} (hx : 1 < x) :
+  HasDerivAt (Sato.rest b s γ) ((Sato.strand s γ x).re + Sato.once (Sato.arch b) x) x
+Sato.model_cont {m : ℕ} (b : Fin (m + 1) → ℝ) (s : Finset ℕ) (γ : ℕ → ℝ) {x h : ℝ} (hh : 0 ≤ h) (hx : 1 < x) :
+  ContinuousAt (Sato.model b s γ h) x
+Sato.model_jump {m : ℕ} (b : Fin (m + 1) → ℝ) (s : Finset ℕ) (γ : ℕ → ℝ) {h a d : ℝ} (ha : 3 ≤ a) (had : a ≤ d)
+  (hh : 0 ≤ h) : ∫ (y : ℝ) in Set.Icc a d, Sato.model b s γ h y = Sato.jump (Sato.rest b s γ) h a d
+Sato.Expansion.Valid.weak {m : ℕ} {D : Sato.Expansion m} {E : Sato.Curve} {X h K : ℝ} (hd : D.Valid E K) (hx : 3 ≤ X)
+  (hh : 1 ≤ h) (hu : h ≤ X) : Sato.WeakZero X (Sato.zeroDefect D X h)
+Sato.sumPowers_mul (w : ℕ → ℝ) (X h : ℝ) (f : ℝ → ℝ) :
+  (fun y => Sato.sumPowers w X h y * f y) = fun y => ∑ n ∈ Sato.box (5 * X), w n * (Sato.pulse n h y * f y)
+Sato.pulse_mul_int {X : ℝ} (w : ℕ → ℝ) {f : ℝ → ℝ}
+  (hf : MeasureTheory.IntegrableOn f (Set.Icc X (4 * X)) MeasureTheory.volume) (h : ℝ) (n : ℕ) :
+  MeasureTheory.IntegrableOn (fun y => w n * (Sato.pulse n h y * f y)) (Set.Icc X (4 * X)) MeasureTheory.volume
+Sato.raw_mul_int {X : ℝ} (w : ℕ → ℝ) (m : ℕ) {f : ℝ → ℝ}
+  (hf : MeasureTheory.IntegrableOn f (Set.Icc X (4 * X)) MeasureTheory.volume) (h : ℝ) :
+  MeasureTheory.IntegrableOn (fun y => Sato.raw w m X h y * f y) (Set.Icc X (4 * X)) MeasureTheory.volume
+Sato.raw_pair {X : ℝ} (w : ℕ → ℝ) (m : ℕ) {f : ℝ → ℝ}
+  (hf : MeasureTheory.IntegrableOn f (Set.Icc X (4 * X)) MeasureTheory.volume) (h : ℝ) :
+  ∫ (y : ℝ) in Set.Icc X (4 * X), Sato.raw w m X h y * f y =
+    (∑ k ∈ Sato.box (5 * X), w k * ∫ (y : ℝ) in Set.Icc (max X (↑k - h)) (min (4 * X) ↑k), f y) -
+      Sato.mainTerm m * h * ∫ (y : ℝ) in Set.Icc X (4 * X), f y
+Sato.WeakZero.slice {X : ℝ} {F : ℕ → ℝ → ℝ} (hF : Sato.WeakZero X F) (a b : ℝ) :
+  Filter.Tendsto (fun n => ∫ (y : ℝ) in Set.Icc (max X a) (min (4 * X) b), F n y) Filter.atTop (nhds 0)
+Sato.WeakZero.pair {X : ℝ} (w : ℕ → ℝ) (m : ℕ) {F : ℕ → ℝ → ℝ} (hF : Sato.WeakZero X F) (hx : 0 ≤ X)
+  (hI : ∀ (n : ℕ), MeasureTheory.IntegrableOn (F n) (Set.Icc X (4 * X)) MeasureTheory.volume) (h : ℝ) :
+  Filter.Tendsto (fun n => ∫ (y : ℝ) in Set.Icc X (4 * X), Sato.raw w m X h y * F n y) Filter.atTop (nhds 0)
+Sato.weak_energy {m : ℕ} {X h B : ℝ} {w : ℕ → ℝ} {M : ℕ → ℝ → ℝ} (hx : 0 ≤ X)
+  (hw : Sato.WeakZero X fun n y => Sato.raw w m X h y + M n y)
+  (hi : ∀ (n : ℕ), MeasureTheory.IntegrableOn (M n) (Set.Icc X (4 * X)) MeasureTheory.volume)
+  (hb : ∀ (n : ℕ), Sato.Budget X (4 * X) (fun y => M n y ^ 2) B) :
+  Sato.Budget X (4 * X) (fun y => Sato.raw w m X h y ^ 2) B
+Sato.Budget.const_four {X : ℝ} (hx : 0 ≤ X) (a : ℝ) : Sato.Budget X (4 * X) (fun x => a) (3 * a)
+Sato.model_budget {m : ℕ} {X h : ℝ} {E : Sato.Curve} {K : ℝ} {D : Sato.Expansion m} (he : E.Valid) (hx : 3 ≤ X)
+  (hk : 0 ≤ K) (hh : 1 ≤ h) (hu : h ≤ X) (hd : D.Valid E K) (n : ℕ) :
+  Sato.Budget X (4 * X) (fun y => Sato.model D.b (D.trunc n) D.γ h y ^ 2)
+    (Sato.rawC K * Sato.deg m ^ 2 * h * Sato.heightLog E m X ^ 2)
+Sato.raw_budget {m : ℕ} {X h : ℝ} {E : Sato.Curve} {K : ℝ} {D : Sato.Expansion m} (he : E.Valid) (hx : 3 ≤ X)
+  (hk : 0 ≤ K) (hh : 1 ≤ h) (hu : h ≤ X) (hd : D.Valid E K) :
+  Sato.Budget X (4 * X) (fun y => Sato.raw D.w m X h y ^ 2)
+    (Sato.rawC K * Sato.deg m ^ 2 * h * Sato.heightLog E m X ^ 2)
+Sato.badLog_nn (E : Sato.Curve) (n : ℕ) : 0 ≤ Sato.badLog E n
+Sato.badLog_sum {E : Sato.Curve} (he : E.Valid) (a : Finset ℕ) : ∑ n ∈ a, Sato.badLog E n ≤ Real.log ↑E.conductor
+Sato.thrown_cost {E : Sato.Curve} {X : ℝ} {m n : ℕ} {w : ℕ → ℝ} (he : E.Valid) (hx : 3 ≤ X)
+  (hw : Sato.Coefficients E m w) (hn : n ∈ Sato.box (5 * X)) :
+  |Sato.thrown E w n| ≤
+    Sato.deg m * Sato.badLog E n + 3 * Sato.deg m * Sato.T X * (Sato.multiplicityAt X 2 n + Sato.aboveTwo X n)
+Sato.prime_pulse {E : Sato.Curve} {m : ℕ} {w : ℕ → ℝ} (X y h : ℝ) (hw : Sato.Coefficients E m w) :
+  Sato.P E X y h (Sato.character m) = ∑ n ∈ Sato.box (5 * X), if E.good n then w n * Sato.pulse n h y else 0
+Sato.removed {E : Sato.Curve} {m : ℕ} {w : ℕ → ℝ} (X y h : ℝ) (hw : Sato.Coefficients E m w) :
+  Sato.raw w m X h y - Sato.S E X y h m = ∑ n ∈ Sato.box (5 * X), Sato.thrown E w n * Sato.pulse n h y
+Sato.removed_bound {E : Sato.Curve} {X : ℝ} {m : ℕ} {w : ℕ → ℝ} (he : E.Valid) (hx : 3 ≤ X)
+  (hw : Sato.Coefficients E m w) (y h : ℝ) :
+  |Sato.raw w m X h y - Sato.S E X y h m| ≤
+    Sato.deg m * Real.log ↑E.conductor + 3 * Sato.deg m * Sato.T X * (Sato.powerCount X h 2 y + Sato.highCount X h y)
+Sato.absorb_pair {a b c d : ℝ} (h : |a - b| ≤ c + d) : b ^ 2 ≤ 2 * a ^ 2 + 4 * c ^ 2 + 4 * d ^ 2
+Sato.deduction {E : Sato.Curve} {X y h : ℝ} {m : ℕ} {w : ℕ → ℝ} (he : E.Valid) (hx : 3 ≤ X) (hy : X ≤ y) (hh : 1 ≤ h)
+  (hu : h ≤ X) (hw : Sato.Coefficients E m w) :
+  |Sato.raw w m X h y - Sato.S E X y h m| ≤
+    7 * (Sato.deg m * Sato.heightLog E m X * √h) + 3 * Sato.deg m * Sato.heightLog E m X * Sato.highCount X h y
+Sato.primaryC_one (K : ℝ) : 1 ≤ Sato.primaryC K
+Sato.selberg {E : Sato.Curve} {X h K : ℝ} {m : ℕ} {D : Sato.Expansion m} (he : E.Valid) (hx : 3 ≤ X) (hk : 0 ≤ K)
+  (hh : 1 ≤ h) (hu : h ≤ X) (hd : D.Valid E K) :
+  Sato.Budget X (4 * X) (fun y => Sato.S E X y h m ^ 2)
+    (Sato.primaryC K * Sato.deg m ^ 2 * h * Sato.heightLog E m X ^ 2)
+Sato.selbergC_one {A : ℝ} (ha : 0 < A) (K : ℝ) : 1 ≤ Sato.selbergC A K
+Sato.through_cutoff {E : Sato.Curve} {X K A : ℝ} (hr : Sato.Region A X E) (hk : 0 ≤ K)
+  (hd : ∀ m ≤ Sato.cutoff X, ∃ D, D.Valid E K) : Sato.Fixed E X (Sato.selbergC A K)
+Sato.analytic_fixed {E : Sato.Curve} {X K A : ℝ} (hr : Sato.Region A X E) (hk : 0 ≤ K) (hd : Sato.Analytic E K) :
+  Sato.Fixed E X (Sato.selbergC A K)
+Sato.inner_range {r : ℝ} (u v : ℝ) (hr : 0 < r) (t : ℝ) : Sato.inner u v r t ∈ Set.Icc 0 1
+Sato.inner_one {u v r t : ℝ} (hr : 0 < r) (ha : 4 * r < v - u) (hl : u + 2 * r ≤ t) (hb : t ≤ v - 2 * r) :
+  Sato.inner u v r t = 1
+Sato.inner_zero {u v r t : ℝ} (hr : 0 < r) (ht : t ∉ Set.Ioo (u + r) (v - r)) : Sato.inner u v r t = 0
+Sato.inner_minor {u v r : ℝ} {I : Set ℝ} (hi : Sato.Window u v I) (hr : 0 < r) (t : ℝ) :
+  Sato.inner u v r t ≤ Sato.hit I t
+Sato.inner_test {u v r : ℝ} (hu : 0 ≤ u) (hv : v ≤ Real.pi) (hr : 0 < r) : Sato.Test (Sato.inner u v r) u v r
+Sato.low_one (U l : ℝ) : 1 ≤ Sato.lowScale U l
+Sato.scale_one (U l a : ℝ) : 1 ≤ Sato.scale U l a
+Sato.low_le {U l : ℝ} (hU : 1 ≤ U) (hl : 1 ≤ l) : Sato.lowScale U l ≤ U
+Sato.scale_bound {U l a s X : ℝ} (hU : 1 ≤ U) (hl : 1 ≤ l) (hx : U ^ 6 ≤ X) (ha : a ^ 2 = U * s) (hs : s ≤ 2) :
+  Sato.scale U l a ≤ 32 * X
+Sato.balance {U l a s : ℝ} (hU : 1 ≤ U) (hl : 1 ≤ l) (ha : 0 ≤ a) (he : a ^ 2 = U * s) :
+  U ^ 3 * (s ^ 2 * (Sato.scale U l a)⁻¹ + (Sato.scale U l a)⁻¹ ^ 3) ≤ Sato.price l a
+Sato.low_compare {U l a s : ℝ} (hU : 1 ≤ U) (hl : 1 ≤ l) (ha : 0 ≤ a) (he : a ^ 2 = U * s) (hs : s ≤ 2) :
+  (1 + s * Sato.lowScale U l) * l ^ 15 ≤ 4 * Sato.price l a
+Sato.high_compare {U l a s : ℝ} (hU : 1 ≤ U) (hl : 1 ≤ l) (he : a ^ 2 = U * s) (h : Sato.lowScale U l < U * a / l ^ 9) :
+  (1 + s * (U * a / l ^ 9)) * l ^ 18 ≤ 2 * Sato.price l a
+Sato.tone_ct (m : ℕ) : Continuous (Sato.tone m)
+Sato.tone_reg (m : ℕ) : Sato.Regular (Sato.tone m)
+Sato.tone_zero : Sato.tone 0 = Real.sin
+Sato.coef_pairing (W : ℝ → ℝ) (i : ℕ) : Sato.pairing (fun t => W t * Real.sin t) (Sato.tone i) = Sato.coef W i
+Sato.pairing_congr {f g h k : ℝ → ℝ} (he : ∀ x ∈ Set.Icc 0 Real.pi, f x * g x = h x * k x) :
+  Sato.pairing f g = Sato.pairing h k
+Sato.pairing_nonneg (f : ℝ → ℝ) : 0 ≤ Sato.pairing f f
+Sato.pairing_symm (f g : ℝ → ℝ) : Sato.pairing f g = Sato.pairing g f
+Sato.pairing_scale (f g : ℝ → ℝ) (c : ℝ) : (Sato.pairing f fun x => c * g x) = c * Sato.pairing f g
+Sato.pair_integrable {f g : ℝ → ℝ} (hf : Sato.Regular f) (hg : Sato.Regular g) :
+  MeasureTheory.IntegrableOn (fun x => f x * g x) (Set.Icc 0 Real.pi) MeasureTheory.volume
+Sato.pairing_sub {f g h : ℝ → ℝ} (hf : Sato.Regular f) (hg : Sato.Regular g) (hh : Sato.Regular h) :
+  Sato.pairing f (g - h) = Sato.pairing f g - Sato.pairing f h
+Sato.pairing_sum (n : ℕ) {f : ℝ → ℝ} {g : ℕ → ℝ → ℝ} (hf : Sato.Regular f) (hg : ∀ (i : ℕ), Sato.Regular (g i)) :
+  (Sato.pairing f fun x => ∑ i ∈ Finset.range n, g i x) = ∑ i ∈ Finset.range n, Sato.pairing f (g i)
+Sato.cos_integral {a : ℝ} (ha : a ≠ 0) (hb : Real.sin (a * Real.pi) = 0) :
+  ∫ (t : ℝ) in Set.Icc 0 Real.pi, Real.cos (a * t) = 0
+Sato.degree_sine (n : ℕ) : Real.sin (Sato.deg n * Real.pi) = 0
+Sato.pairing_tones (m n : ℕ) : Sato.pairing (Sato.tone m) (Sato.tone n) = if m = n then 1 else 0
+Sato.projection_reg (c : ℕ → ℝ) (n : ℕ) : Sato.Regular (Sato.projection c n)
+Sato.projection_pair {f : ℝ → ℝ} (hf : Sato.Regular f) (c : ℕ → ℝ) (n : ℕ) :
+  Sato.pairing f (Sato.projection c n) = ∑ i ∈ Finset.range n, c i * Sato.pairing f (Sato.tone i)
+Sato.pairing_projection_tone (c : ℕ → ℝ) {i n : ℕ} (hi : i ∈ Finset.range n) :
+  Sato.pairing (Sato.projection c n) (Sato.tone i) = c i
+Sato.pairing_sub_left {f g h : ℝ → ℝ} (hf : Sato.Regular f) (hg : Sato.Regular g) (hh : Sato.Regular h) :
+  Sato.pairing (f - g) h = Sato.pairing f h - Sato.pairing g h
+Sato.finite_bessel {f : ℝ → ℝ} (hf : Sato.Regular f) (n : ℕ) :
+  ∑ i ∈ Finset.range n, Sato.pairing f (Sato.tone i) ^ 2 ≤ Sato.pairing f f
+Sato.sine_vanish {f : ℝ → ℝ} (hf : Sato.Regular f) :
+  Filter.Tendsto (fun i => Sato.pairing f (Sato.tone i)) Filter.atTop (nhds 0)
+Sato.kernel_reg (n : ℕ) (x : ℝ) : Sato.Regular (Sato.sineKernel n x)
+Sato.kernel_identity (n : ℕ) (x : ℝ) : Sato.pairing Real.sin (Sato.sineKernel n x) = Real.sin x
+Sato.tone_two (x : ℝ) : Sato.tone 1 x = 2 * Real.cos x * Sato.tone 0 x
+Sato.recurrence (n : ℕ) (x : ℝ) : Sato.tone (n + 2) x = 2 * Real.cos x * Sato.tone (n + 1) x - Sato.tone n x
+Sato.kernel_telescope (n : ℕ) (x t : ℝ) :
+  2 * (Real.cos t - Real.cos x) * Sato.sineKernel n x t =
+    Sato.tone (n + 1) t * Sato.tone n x - Sato.tone n t * Sato.tone (n + 1) x
+Sato.cos_slope_ne {x t : ℝ} (hx : x ∈ Set.Ioo 0 Real.pi) (ht : t ∈ Set.Icc 0 Real.pi) : dslope Real.cos x t ≠ 0
+Sato.slope_ct {f : ℝ → ℝ} (hf : Differentiable ℝ f) (x : ℝ) : Continuous (dslope f x)
+Sato.quotient_reg {x : ℝ} {W : ℝ → ℝ} (hw : Sato.Smooth W) (hx : x ∈ Set.Ioo 0 Real.pi) :
+  Sato.Regular (Sato.quotient W x)
+Sato.quotient_eval {x t : ℝ} (W : ℝ → ℝ) (hx : x ∈ Set.Ioo 0 Real.pi) (ht : t ∈ Set.Icc 0 Real.pi) :
+  Sato.quotient W x t * (2 * (Real.cos t - Real.cos x)) = (W t - W x) * Real.sin t
+Sato.expansion_pair {W : ℝ → ℝ} (hw : Sato.Smooth W) (n : ℕ) (x : ℝ) :
+  Sato.expansion W n x = Sato.pairing (fun t => W t * Real.sin t) (Sato.sineKernel n x) / Real.sin x
+Sato.pairing_eval {W : ℝ → ℝ} {x : ℝ} (hw : Sato.Smooth W) (hx : x ∈ Set.Ioo 0 Real.pi) (n : ℕ) :
+  Sato.pairing (fun t => W t * Real.sin t) (Sato.sineKernel n x) - W x * Real.sin x =
+    Sato.tone n x * Sato.pairing (Sato.quotient W x) (Sato.tone (n + 1)) -
+      Sato.tone (n + 1) x * Sato.pairing (Sato.quotient W x) (Sato.tone n)
+Sato.bounded_tone_limit (a : ℕ → ℕ) (x : ℝ) {b : ℕ → ℝ} (hb : Filter.Tendsto b Filter.atTop (nhds 0)) :
+  Filter.Tendsto (fun i => Sato.tone (a i) x * b i) Filter.atTop (nhds 0)
+Sato.expansion_limit {W : ℝ → ℝ} {x : ℝ} (hw : Sato.Smooth W) (hx : x ∈ Set.Ioo 0 Real.pi) :
+  Filter.Tendsto (fun n => Sato.expansion W n x) Filter.atTop (nhds (W x))
+Sato.scaled_coefficient {u v r : ℝ} {W : ℝ → ℝ} {m : ℕ} (hw : Sato.Test W u v r) (hu : 0 ≤ u) (ho : u ≤ v)
+  (hv : v ≤ Real.pi) (hr : 0 < r) (hm : 0 < m) :
+  |Sato.coef W m| ≤ 8 * Sato.coeffC * (Sato.edge u v / ↑m + 1 / ↑m ^ 2) / (1 + ↑m * r) ^ 3
+Sato.coef_tail {u v M : ℝ} {W : ℝ → ℝ} {m : ℕ} (hw : Sato.Test W u v M⁻¹) (hu : 0 ≤ u) (ho : u ≤ v) (hv : v ≤ Real.pi)
+  (hM : 1 ≤ M) (hm : 0 < m) : |Sato.coef W m| * Sato.deg m ≤ 6 * Sato.coeffC * M ^ 4 / ↑m ^ 4
+Sato.fin_cut (k : ℕ) (f : ℕ → ℝ) : ∑ i ∈ Finset.range (k + 1), f i = f 0 + ∑ i ∈ Finset.Icc 1 k, f i
+Sato.expansion_delta {k n : ℕ} (hkn : k ≤ n) (W : ℝ → ℝ) (x : ℝ) :
+  Sato.expansion W n x - Sato.expansion W k x = ∑ i ∈ Finset.Icc (k + 1) n, Sato.coef W i * Sato.character i x
+Sato.expansion_error {W : ℝ → ℝ} {u v M x : ℝ} {k n : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) (hw : Sato.Test W u v M⁻¹)
+  (hu : 0 ≤ u) (ho : u ≤ v) (hv : v ≤ Real.pi) (hM : 1 ≤ M) (hx : x ∈ Set.Ioo 0 Real.pi) :
+  |Sato.expansion W n x - Sato.expansion W k x| ≤ 12 * Sato.coeffC * M ^ 4 / ↑k ^ 2
+Sato.cutoff_error {W : ℝ → ℝ} {u v M x X : ℝ} (hX : 3 ≤ X) (hw : Sato.Test W u v M⁻¹) (hu : 0 ≤ u) (ho : u ≤ v)
+  (hv : v ≤ Real.pi) (hM : 1 ≤ M) (hMX : M ≤ 32 * X) (hx : x ∈ Set.Ioo 0 Real.pi) :
+  |W x - Sato.expansion W (Sato.cutoff X) x| ≤ 12 * Sato.coeffC / X ^ 2
+Sato.primes_card {X : ℝ} (E : Sato.Curve) (y h : ℝ) (hx : 3 ≤ X) : ↑(Sato.primes E X y h).card ≤ 6 * X
+Sato.prime_mass {X : ℝ} (E : Sato.Curve) (y h : ℝ) (hx : 3 ≤ X) : ∑ p ∈ Sato.primes E X y h, Real.log ↑p ≤ 30 * X ^ 2
+Sato.prime_cut_error {E : Sato.Curve} {X u v M : ℝ} {W : ℝ → ℝ} (hx : 3 ≤ X) (he : E.Valid) (hw : Sato.Test W u v M⁻¹)
+  (hu : 0 ≤ u) (ho : u ≤ v) (hv : v ≤ Real.pi) (hM : 1 ≤ M) (hMX : M ≤ 32 * X) (y h : ℝ) :
+  |Sato.P E X y h W - Sato.P E X y h (Sato.expansion W (Sato.cutoff X))| ≤ 360 * Sato.coeffC
+Sato.centered_expansion (E : Sato.Curve) (X y h : ℝ) (W : ℝ → ℝ) (n : ℕ) :
+  Sato.P E X y h (Sato.expansion W n) - h * Sato.coef W 0 =
+    Sato.coef W 0 * Sato.S E X y h 0 + ∑ m ∈ Finset.Icc 1 n, Sato.coef W m * Sato.S E X y h m
+Sato.finite_transfer {E : Sato.Curve} {X u v M : ℝ} {W : ℝ → ℝ} (hx : 3 ≤ X) (he : E.Valid) (hw : Sato.Test W u v M⁻¹)
+  (hu : 0 ≤ u) (ho : u ≤ v) (hv : v ≤ Real.pi) (hM : 1 ≤ M) (hMX : M ≤ 32 * X) (y h : ℝ) :
+  |Sato.P E X y h W - h * Sato.coef W 0 -
+        (Sato.coef W 0 * Sato.S E X y h 0 + ∑ m ∈ Finset.Icc 1 (Sato.cutoff X), Sato.coef W m * Sato.S E X y h m)| ≤
+    360 * Sato.coeffC
+Sato.angularC_one : 1 ≤ Sato.angularC
+Sato.angularC_pos : 0 < Sato.angularC
+Sato.variance_nonneg {M : ℝ} (hM : 0 < M) (n : ℕ) {F : ℕ → ℝ} (hf : ∀ (i : ℕ), 0 ≤ F i) : 0 ≤ Sato.variance M n F
+Sato.combine_variance {x a b B q z f : ℝ} (hB : 1 ≤ B) (hq : 1 ≤ q) (hf : 0 ≤ f) (_hz : 0 ≤ z) (ha : a ^ 2 ≤ B * f)
+  (hb : b ^ 2 ≤ 3 * (2 * Sato.coeffC * q) ^ 2 * B * z) (he : |x - (a + b)| ≤ 360 * Sato.coeffC) :
+  x ^ 2 ≤ Sato.angularC * B * q ^ 2 * (1 + f + z)
+Sato.angular_variance {W : ℝ → ℝ} {u v M B X y h : ℝ} {E : Sato.Curve} {F : ℕ → ℝ} (hx : 3 ≤ X) (he : E.Valid)
+  (hw : Sato.Test W u v M⁻¹) (hu : 0 ≤ u) (ho : u ≤ v) (hv : v ≤ Real.pi) (hM : 1 ≤ M) (hMX : M ≤ 32 * X) (hB : 1 ≤ B)
+  (hF : ∀ (i : ℕ), 0 ≤ F i) (hS : ∀ m ≤ Sato.cutoff X, Sato.S E X y h m ^ 2 ≤ Sato.deg m ^ 2 * B * F m) :
+  (Sato.P E X y h W - h * Sato.coef W 0) ^ 2 ≤
+    Sato.angularC * B * (1 + Sato.edge u v * M) ^ 2 * Sato.variance M (Sato.cutoff X) F
+Sato.bulk_nn (n : ℕ) {F : ℕ → ℝ} (hf : ∀ (i : ℕ), 0 ≤ F i) : 0 ≤ Sato.bulk n F
+Sato.cost_nn (U : ℝ) {t : ℝ} (ht : 1 ≤ t) (n : ℕ) {F : ℕ → ℝ} (hf : ∀ (i : ℕ), 0 ≤ F i) : 0 ≤ Sato.cost U t n F
+Sato.bulk_le {M : ℝ} (hp : 0 < M) (n : ℕ) {F : ℕ → ℝ} (hf : ∀ (i : ℕ), 0 ≤ F i) : Sato.variance M n F ≤ Sato.bulk n F
+Sato.pay {a d c z : ℝ} (ha : 0 ≤ a) (hd : 0 < d) (hz : 0 ≤ z) (h : a * d ≤ 4 * c) : a ^ 2 * z ≤ 16 * c ^ 2 * (z / d ^ 2)
+Sato.cost_point {t U a s : ℝ} {F : ℕ → ℝ} (ht : 1 ≤ t) (hU : 1 ≤ U) (ha : 0 ≤ a) (he : a ^ 2 = U * s)
+  (hs : s ∈ Set.Icc 0 2) (n : ℕ) (hf : ∀ (i : ℕ), 0 ≤ F i) :
+  (1 + s * Sato.scale U (Sato.sixth t) a) ^ 2 * Sato.variance (Sato.scale U (Sato.sixth t) a) n F ≤
+    16 * Sato.price (Sato.sixth t) a ^ 2 * Sato.cost U t n F
+Sato.choose_test {E : Sato.Curve} {X y h u v M : ℝ} {I : Set ℝ} (he : E.Valid) (hi : Sato.Window u v I) (hm : 0 < M) :
+  ∃ W, Sato.Test W u v M⁻¹ ∧ |Sato.err E X y h u v I| ≤ |Sato.P E X y h W - h * Sato.mass u v|
+Sato.sandwich_variance {X h y u v B M : ℝ} {I : Set ℝ} {F : ℕ → ℝ} {E : Sato.Curve} (hx : 3 ≤ X) (he : E.Valid)
+  (hi : Sato.Window u v I) (hh : 0 ≤ h) (hM : 1 ≤ M) (hMX : M ≤ 32 * X) (hB : 1 ≤ B) (hF : ∀ (i : ℕ), 0 ≤ F i)
+  (hS : ∀ m ≤ Sato.cutoff X, Sato.S E X y h m ^ 2 ≤ Sato.deg m ^ 2 * B * F m) :
+  Sato.err E X y h u v I ^ 2 ≤
+    2 *
+      (Sato.angularC * B * (1 + Sato.edge u v * M) ^ 2 * Sato.variance M (Sato.cutoff X) F +
+        (h * (64 * (Sato.edge u v ^ 2 * M⁻¹ + M⁻¹ ^ 3))) ^ 2)
+Sato.scale_charge {H h t s a : ℝ} (hH : 1 ≤ H) (ht : 1 ≤ t) (hh : h ≤ 2 * H) (ha : 0 ≤ a)
+  (he : a ^ 2 = Sato.sixth H * s) :
+  h *
+      (64 *
+        (s ^ 2 * (Sato.scale (Sato.sixth H) (Sato.sixth t) a)⁻¹ + (Sato.scale (Sato.sixth H) (Sato.sixth t) a)⁻¹ ^ 3)) ≤
+    128 * (Sato.sixth H ^ 3 * Sato.price (Sato.sixth t) a)
+Sato.blocks_zero (F : ℝ → ℝ → ℝ) (y : ℝ) : Sato.blocks F 0 y = F y 1 ^ 2
+Sato.blocks_succ (F : ℝ → ℝ → ℝ) (j : ℕ) (y : ℝ) :
+  Sato.blocks F (j + 1) y =
+    F y (Sato.width (j + 1)) ^ 2 + (Sato.blocks F j y + Sato.blocks F j (y + Sato.width (j + 1)))
+Sato.blocks_nonneg (F : ℝ → ℝ → ℝ) (j : ℕ) (y : ℝ) : 0 ≤ Sato.blocks F j y
+Sato.pieces_nn (E : Sato.Curve) (X : ℝ) (m j : ℕ) (y : ℝ) : 0 ≤ Sato.pieces E X m j y
+Sato.pieces_succ (E : Sato.Curve) (X : ℝ) (m j : ℕ) (y : ℝ) :
+  Sato.pieces E X m (j + 1) y =
+    Sato.S E X y (Sato.width (j + 1)) m ^ 2 + (Sato.pieces E X m j y + Sato.pieces E X m j (y + Sato.width (j + 1)))
+Sato.prefix_join {a b r t : ℝ} (ht : 0 < t) (hb : b ^ 2 ≤ t * r) : (a + b) ^ 2 ≤ (t + 1) * (a ^ 2 + r)
+Sato.bits (E : Sato.Curve) (X : ℝ) (m j : ℕ) (y : ℝ) (n : ℕ) (hn : n < 2 ^ (j + 1)) :
+  Sato.S E X y (↑n) m ^ 2 ≤ (↑j + 1) * Sato.pieces E X m j y
+Sato.peak_nn (E : Sato.Curve) (X : ℝ) (m j : ℕ) (y : ℝ) : 0 ≤ Sato.peak E X m j y
+Sato.prefix_point {E : Sato.Curve} {X h : ℝ} (hx : 3 ≤ X) (hv : E.Valid) (m j : ℕ) (y : ℝ) (h0 : 0 ≤ h)
+  (hu : h < 2 * Sato.width j) : Sato.S E X y h m ^ 2 ≤ Sato.deg m ^ 2 * Sato.width j * Sato.peak E X m j y
+Sato.pieces_cost {E : Sato.Curve} {X K : ℝ} {m j : ℕ} (hx : 3 ≤ X) (hs : Sato.Fixed E X K) (hm : m ≤ Sato.cutoff X)
+  (hj : Sato.width j ≤ X) (b : ℝ) (h0 : 0 ≤ b) (h1 : b + 2 * Sato.width j ≤ 2 * X) :
+  Sato.Budget X (2 * X) (fun y => Sato.pieces E X m j (y + b))
+    ((↑j + 1) * (K * Sato.deg m ^ 2 * Sato.width j * Sato.T X ^ 2))
+Sato.prefix_cost {E : Sato.Curve} {X K : ℝ} {m j : ℕ} (hx : 3 ≤ X) (hk : 1 ≤ K) (hs : Sato.Fixed E X K)
+  (hm : m ≤ Sato.cutoff X) (hj : j ∈ Sato.levels X) : Sato.Budget X (2 * X) (Sato.peak E X m j) (50 * K * Sato.T X ^ 4)
+Sato.meas_peak (E : Sato.Curve) (X : ℝ) (m j : ℕ) : Measurable (Sato.peak E X m j)
+Sato.levelCost_nn (E : Sato.Curve) {X : ℝ} (hx : 3 ≤ X) (j : ℕ) (y : ℝ) : 0 ≤ Sato.levelCost E X j y
+Sato.total_nn (E : Sato.Curve) {X : ℝ} (hx : 3 ≤ X) (y : ℝ) : 0 ≤ Sato.total E X y
+Sato.charge_nn {z : ℝ} (hz : 0 ≤ z) : 0 ≤ Sato.charge z
+Sato.pointwise_level {E : Sato.Curve} {X y h u v : ℝ} {I : Set ℝ} {j : ℕ} (hx : 3 ≤ X) (he : E.Valid)
+  (hj : j ∈ Sato.levels X) (hh : Sato.width j ≤ h) (hh' : h < 2 * Sato.width j) (hi : Sato.Window u v I) :
+  Sato.err E X y h u v I ^ 2 ≤
+    Sato.charge (Sato.levelCost E X j y) * Sato.normal (Sato.T X) (Sato.width j) (Sato.edge u v) ^ 2
+Sato.pointwise_all {X y h u v : ℝ} {E : Sato.Curve} {I : Set ℝ} (hx : 3 ≤ X) (he : E.Valid) (hh : h ∈ Set.Icc 1 X)
+  (hi : Sato.Window u v I) :
+  Sato.err E X y h u v I ^ 2 ≤ Sato.charge (Sato.total E X y) * Sato.normal (Sato.T X) h (Sato.edge u v) ^ 2
+Sato.right_open_measurable {s : Set ℝ} (h : ∀ y ∈ s, ∀ᶠ (x : ℝ) in nhdsWithin y (Set.Ici y), x ∈ s) : MeasurableSet s
+Sato.right_lt (y t : ℝ) : ∀ᶠ (x : ℝ) in nhdsWithin y (Set.Ici y), x < t ↔ y < t
+Sato.primes_right (E : Sato.Curve) (X y h : ℝ) :
+  ∀ᶠ (x : ℝ) in nhdsWithin y (Set.Ici y), Sato.primes E X x h = Sato.primes E X y h
+Sato.P_right (E : Sato.Curve) (X y h : ℝ) (W : ℝ → ℝ) :
+  ∀ᶠ (x : ℝ) in nhdsWithin y (Set.Ici y), Sato.P E X x h W = Sato.P E X y h W
+Sato.moving_sup_measurable {V : ℝ → Set ℝ} (hb : ∀ (y : ℝ), BddAbove (V y)) (he : ∀ (y : ℝ), (V y).Nonempty)
+  (hr : ∀ (y v : ℝ), v ∈ V y → ∀ᶠ (x : ℝ) in nhdsWithin y (Set.Ici y), v ∈ V x) : Measurable fun y => sSup (V y)
+Sato.budget_rms {X : ℝ} {f : ℝ → ℝ} {L : ℝ} (hx : 0 < X) (hb : Sato.Budget X (2 * X) f L) : Sato.rms X f ≤ √L
+Sato.values_inhabited {X : ℝ} (hx : 3 ≤ X) (E : Sato.Curve) (D : ℝ → ℝ → ℝ) (y : ℝ) : (Sato.values E X D y).Nonempty
+Sato.values_measurable {E : Sato.Curve} {X : ℝ} {D : ℝ → ℝ → ℝ} (hx : 3 ≤ X)
+  (hb : ∀ (y : ℝ), BddAbove (Sato.values E X D y)) : Measurable (Sato.worst E X D)
+Sato.maximum_of_bound {E : Sato.Curve} {X : ℝ} {D : ℝ → ℝ → ℝ} {g : ℝ → ℝ} {L C : ℝ} (hx : 3 ≤ X)
+  (hg : Sato.Budget X (2 * X) g L) (hc : √L ≤ C)
+  (hu :
+    ∀ (y h : ℝ),
+      h ∈ Set.Icc 1 X →
+        ∀ (u v : ℝ) (I : Set ℝ), Sato.Window u v I → Sato.err E X y h u v I ^ 2 / D h (Sato.edge u v) ^ 2 ≤ g y) :
+  Sato.Maximum E X D C
+Sato.cut_logs {X : ℝ} (hx : 3 ≤ X) : ∑ m ∈ Finset.Icc 1 (Sato.cutoff X), 1 / ↑m ≤ 20 * Sato.T X
+Sato.weighted_cost {X A : ℝ} (hx : 3 ≤ X) (ha : 1 ≤ A) {F : ℕ → ℝ → ℝ}
+  (hf : ∀ i ≤ Sato.cutoff X, Sato.Budget X (2 * X) (F i) A) (w : ℕ → ℝ) (hw : ∀ (i : ℕ), 0 ≤ w i) :
+  Sato.Budget X (2 * X) (fun y => 1 + F 0 y + ∑ i ∈ Finset.Icc 1 (Sato.cutoff X), w i * F i y)
+    ((2 + ∑ i ∈ Finset.Icc 1 (Sato.cutoff X), w i) * A)
+Sato.budget_level {X K : ℝ} {E : Sato.Curve} (hx : 3 ≤ X) (hk : 1 ≤ K) (hs : Sato.Fixed E X K) {j : ℕ}
+  (hj : j ∈ Sato.levels X) : Sato.Budget X (2 * X) (Sato.levelCost E X j) (1350 * K / Sato.T X)
+Sato.budget_total {X K : ℝ} {E : Sato.Curve} (hx : 3 ≤ X) (hk : 1 ≤ K) (hs : Sato.Fixed E X K) :
+  Sato.Budget X (2 * X) (Sato.total E X) (4050 * K)
+Sato.budget_charge {X K : ℝ} {E : Sato.Curve} (hx : 3 ≤ X) (hk : 1 ≤ K) (hs : Sato.Fixed E X K) :
+  Sato.Budget X (2 * X) (fun y => Sato.charge (Sato.total E X y)) (Sato.charge (4050 * K))
+Sato.maximal_discrepancy {E : Sato.Curve} {X K : ℝ} (hx : 3 ≤ X) (he : E.Valid) (hk : 1 ≤ K) (hs : Sato.Fixed E X K) :
+  Sato.Maximum E X (Sato.normal (Sato.T X)) (Sato.maxC K)
+Sato.common_discrepancy {E : Sato.Curve} {X K : ℝ} (hx : 3 ≤ X) (he : E.Valid) (hk : 1 ≤ K) (hs : Sato.Fixed E X K) :
+  Sato.Maximum E X Sato.plain (Sato.maxC K * Sato.T X ^ (5 / 2))
+Sato.original_maximum {E : Sato.Curve} {X K : ℝ} (hx : 3 ≤ X) (he : E.Valid) (hk : 1 ≤ K) (hs : Sato.Fixed E X K) :
+  Sato.Maximum E X Sato.plain (Sato.maxC K * Sato.T X ^ 10)
+Sato.cap_bounds (b : Bool) {δ : ℝ} (hδ : 0 ≤ δ) (hd : δ ≤ Real.pi) :
+  0 ≤ Sato.front b δ ∧ Sato.front b δ ≤ Sato.back b δ ∧ Sato.back b δ ≤ Real.pi
+Sato.cap_window (b : Bool) {δ : ℝ} (hδ : 0 ≤ δ) (hd : δ ≤ Real.pi) :
+  Sato.Window (Sato.front b δ) (Sato.back b δ) (Sato.cap b δ)
+Sato.cap_length (b : Bool) (δ : ℝ) : Sato.back b δ - Sato.front b δ = δ
+Sato.cap_edge (b : Bool) (δ : ℝ) : Sato.edge (Sato.front b δ) (Sato.back b δ) = Real.sin δ
+Sato.cap_mass (b : Bool) (δ : ℝ) : Sato.mass (Sato.front b δ) (Sato.back b δ) = Sato.mass 0 δ
+Sato.cap_self {t : ℝ} (b : Bool) (ht : t ∈ Set.Ioo 0 Real.pi) : Sato.distance b t ∈ Set.Ioo 0 Real.pi
+Sato.cap_angle {b : Bool} {t δ : ℝ} (ht : t ∈ Sato.cap b δ) : Sato.distance b t ≤ δ
+Sato.cap_inclusion (b : Bool) {d e : ℝ} (h : d ≤ e) : Sato.cap b d ⊆ Sato.cap b e
+Sato.sign_cos (b : Bool) (x y : ℝ) : Sato.orient b (y * Real.cos x) = y * Real.cos (Sato.distance b x)
+Sato.sin_half {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ 1) : x / 2 ≤ Real.sin x
+Sato.sharp_cos {x : ℝ} (h0 : 0 ≤ x) : 1 - Real.cos x ≤ x ^ 2 / 2
+Sato.cubic_mass (b : Bool) {δ : ℝ} (hδ : 0 ≤ δ) (hd : δ ≤ 1) :
+  δ ^ 3 / (6 * Real.pi) ≤ Sato.mass (Sato.front b δ) (Sato.back b δ) ∧
+    Sato.mass (Sato.front b δ) (Sato.back b δ) ≤ 2 * δ ^ 3 / (3 * Real.pi)
+Sato.Radius.lower {X r : ℝ} (hr : Sato.Radius X r) (b : Bool) :
+  Sato.Test (Sato.lowerCap b r) (Sato.front b (8 * r)) (Sato.back b (8 * r)) r
+Sato.Radius.upper {X r : ℝ} (hr : Sato.Radius X r) (b : Bool) :
+  Sato.Test (Sato.upperCap b r) (Sato.front b (16 * r)) (Sato.back b (16 * r)) r
+Sato.Radius.resolution {X r : ℝ} (hr : Sato.Radius X r) : 1 ≤ r⁻¹
+Sato.cap_support {r t : ℝ} {b : Bool} (hr : 0 < r) (h : Sato.lowerCap b r t ≠ 0) :
+  r < Sato.distance b t ∧ Sato.distance b t < 7 * r
+Sato.lower_in {X r δ : ℝ} {b : Bool} {I : Set ℝ} (hr : Sato.Radius X r)
+  (hi : Sato.Window (Sato.front b δ) (Sato.back b δ) I) (hd : 8 * r ≤ δ) (t : ℝ) : Sato.lowerCap b r t ≤ Sato.hit I t
+Sato.upper_in {X r δ : ℝ} {b : Bool} {I : Set ℝ} (hr : Sato.Radius X r)
+  (hi : Sato.Window (Sato.front b δ) (Sato.back b δ) I) (hd : δ ≤ 16 * r) (t : ℝ) : Sato.hit I t ≤ Sato.upperCap b r t
+Sato.cap_plateau {r t : ℝ} {b : Bool} (hr : 0 < r)
+  (ht : t ∈ Set.Icc (Sato.front b (8 * r) + 2 * r) (Sato.back b (8 * r) - 2 * r)) : Sato.lowerCap b r t = 1
+Sato.critical_pos {X h : ℝ} (hx : 3 ≤ X) (hh : 0 < h) : 0 < Sato.critical X h
+Sato.critical_range {X h : ℝ} (hx : 3 ≤ X) (ht : Sato.T X ^ 5 ≤ h) : Sato.critical X h ≤ 1
+Sato.initial_pos {X H : ℝ} (hx : 3 ≤ X) (hH : 1 ≤ H) : 0 < Sato.initial X H
+Sato.initial_identity {X H : ℝ} (hx : 3 ≤ X) (hH : 1 ≤ H) : H * Sato.initial X H ^ 6 = Sato.T X ^ 5 / 16 ^ 6
+Sato.initial_small {X H : ℝ} (hx : 3 ≤ X) (hH : 1 ≤ H) (ha : Sato.T X ^ 5 ≤ 2 * H) : 8 * Sato.initial X H ≤ 1
+Sato.initial_le {X H h : ℝ} (hx : 3 ≤ X) (hH : 1 ≤ H) (hh : H ≤ h) (hu : h < 2 * H) :
+  8 * Sato.initial X H ≤ Sato.critical X h
+Sato.initial_inverse {X H : ℝ} (hx : 3 ≤ X) (hH : 1 ≤ H) (hu : H ≤ X) : (Sato.initial X H)⁻¹ ≤ 32 * X
+Sato.radius_valid {X H : ℝ} (hx : 3 ≤ X) (hH : 1 ≤ H) (hu : H ≤ X) (ha : Sato.T X ^ 5 ≤ 2 * H) {i : ℕ}
+  (hi : i ∈ Sato.radii X H) : Sato.Radius X (Sato.radius X H i)
+Sato.select_radius {X H h δ : ℝ} (hx : 3 ≤ X) (hH : 1 ≤ H) (hl : H ≤ h) (hu : h < 2 * H) (hd : Sato.critical X h ≤ δ)
+  (hd' : δ ≤ 1) : ∃ i ∈ Sato.radii X H, 8 * Sato.radius X H i ≤ δ ∧ δ < 16 * Sato.radius X H i
+Sato.select_active {X h : ℝ} (hx : 3 ≤ X) (ht : Sato.T X ^ 5 ≤ h) (hu : h ≤ X) :
+  ∃ j ∈ Sato.active X, Sato.width j ≤ h ∧ h < 2 * Sato.width j
+Sato.critical_square {X h : ℝ} (hx : 3 ≤ X) (hh : 0 < h) : Sato.critical X h ^ 2 = h ^ (-(1 / 3)) * Sato.T X ^ (5 / 3)
+Sato.plateau_sine {X r : ℝ} (hr : Sato.Radius X r) {b : Bool} {t : ℝ}
+  (ht : t ∈ Set.Icc (Sato.front b (8 * r) + 2 * r) (Sato.back b (8 * r) - 2 * r)) : r ≤ Real.sin t
+Sato.lower_mass {X r : ℝ} (hr : Sato.Radius X r) (b : Bool) : 2 * r ^ 3 ≤ Sato.coef (Sato.lowerCap b r) 0
+Sato.cap_upper_cubic (b : Bool) {δ : ℝ} (h : 0 ≤ δ) (h' : δ ≤ Real.pi) :
+  Sato.mass (Sato.front b δ) (Sato.back b δ) ≤ δ ^ 3
+Sato.upper_mass {X r : ℝ} (hr : Sato.Radius X r) (b : Bool) : Sato.coef (Sato.upperCap b r) 0 ≤ 22000 * r ^ 3
+Sato.devC_pos {K : ℝ} (hk : 1 ≤ K) : 0 < Sato.devC K
+Sato.energy_cost {X H b K : ℝ} {E : Sato.Curve} (hx : 3 ≤ X) (hs : Sato.Fixed E X K) (hH : 1 ≤ H) (hu : H ≤ X)
+  (hb : b ∈ Set.Icc 0 (2 * X)) {m : ℕ} (hm : m ≤ Sato.cutoff X) :
+  Sato.Budget X (2 * X) (Sato.energy E X H b m) (K * Sato.T X ^ 2)
+Sato.deviation_measurable (E : Sato.Curve) (X H b : ℝ) (W : ℝ → ℝ) : Measurable (Sato.deviation E X H b W)
+Sato.smooth_average {X H b K : ℝ} {E : Sato.Curve} {M u v : ℝ} {W : ℝ → ℝ} (hx : 3 ≤ X) (he : E.Valid) (hk : 1 ≤ K)
+  (hs : Sato.Fixed E X K) (hH : 1 ≤ H) (hX : H ≤ X) (hb : b ∈ Set.Icc 0 (2 * X)) (hm : 1 ≤ M) (hmx : M ≤ 32 * X)
+  (hu : 0 ≤ u) (ho : u ≤ v) (hv : v ≤ Real.pi) (hw : Sato.Test W u v M⁻¹) (hw' : Sato.edge u v * M ≤ 16) :
+  Sato.Budget X (2 * X) (fun y => Sato.deviation E X H b W y ^ 2) (Sato.devC K * H * Sato.T X ^ 2)
+Sato.Small.finite {X a : ℝ} {s : Set ℝ} (h : Sato.Small X s a) : MeasureTheory.volume s ≠ ⊤
+Sato.Small.relax {X a b : ℝ} {s : Set ℝ} (h : Sato.Small X s a) (hab : a ≤ b) : Sato.Small X s b
+Sato.Small.union {X a b : ℝ} {s t : Set ℝ} (h : Sato.Small X s a) (k : Sato.Small X t b) : Sato.Small X (s ∪ t) (a + b)
+Sato.Small.sum.{u_1} {X : ℝ} {ι : Type u_1} (s : Finset ι) {f : ι → Set ℝ} {b : ι → ℝ}
+  (h : ∀ i ∈ s, Sato.Small X (f i) (b i)) : Sato.Small X (⋃ i ∈ s, f i) (∑ i ∈ s, b i)
+Sato.no_excess {X a y : ℝ} {f : ℝ → ℝ} (hy : y ∈ Set.Icc X (2 * X)) (h : y ∉ Sato.excess X a f) : |f y| ≤ a
+Sato.quadratic_markov {X a b : ℝ} {f : ℝ → ℝ} (ha : 0 < a) (hf : Measurable f)
+  (hb : Sato.Budget X (2 * X) (fun y => f y ^ 2) b) : Sato.Small X (Sato.excess X a f) (X * b / a ^ 2)
+Sato.fixed_excess {X H r K z : ℝ} {E : Sato.Curve} {W : ℝ → ℝ} {b : Bool} {d : ℝ} (hx : 3 ≤ X) (he : E.Valid)
+  (hk : 1 ≤ K) (hs : Sato.Fixed E X K) (hH : 1 ≤ H) (hu : H ≤ X) (hz : z ∈ Set.Icc 0 (2 * X)) (hr : Sato.Radius X r)
+  (hd : 0 ≤ d) (hd' : d ≤ 16 * r) (hw : Sato.Test W (Sato.front b d) (Sato.back b d) r) :
+  Sato.Small X (Sato.failSet E X H r z W) (Sato.failCost X K H r)
+Sato.lower_excess {X H r K : ℝ} {E : Sato.Curve} (hx : 3 ≤ X) (he : E.Valid) (hk : 1 ≤ K) (hs : Sato.Fixed E X K)
+  (hH : 1 ≤ H) (hu : H ≤ X) (hr : Sato.Radius X r) (b : Bool) :
+  Sato.Small X (Sato.failSet E X H r 0 (Sato.lowerCap b r)) (Sato.failCost X K H r)
+Sato.two_sides_excess {X H r K : ℝ} {E : Sato.Curve} (hx : 3 ≤ X) (he : E.Valid) (hk : 1 ≤ K) (hs : Sato.Fixed E X K)
+  (hH : 1 ≤ H) (hu : H ≤ X) (hr : Sato.Radius X r) : Sato.Small X (Sato.twoSides E X H r) (6 * Sato.failCost X K H r)
+Sato.positive_sum {f : ℝ → ℝ} (hf : ∀ (t : ℝ), 0 ≤ f t) (E : Sato.Curve) (X y h : ℝ) : 0 ≤ Sato.P E X y h f
+Sato.longer {h H : ℝ} {f : ℝ → ℝ} (hf : ∀ (t : ℝ), 0 ≤ f t) (E : Sato.Curve) (X y : ℝ) (h0 : 0 ≤ H) (hl : H ≤ h) :
+  Sato.P E X y H f ≤ Sato.P E X y h f
+Sato.lower_window {E : Sato.Curve} {X y H r : ℝ} {b : Bool} (hr : Sato.Radius X r) (hH : 0 < H)
+  (hy : y ∈ Set.Icc X (2 * X)) (hf : y ∉ Sato.failSet E X H r 0 (Sato.lowerCap b r)) :
+  H * r ^ 3 ≤ Sato.P E X y H (Sato.lowerCap b r)
+Sato.upper_window {E : Sato.Curve} {X y H r : ℝ} {b : Bool} {z : ℝ} (hr : Sato.Radius X r) (hH : 0 < H)
+  (hy : y ∈ Set.Icc X (2 * X)) (hf : y ∉ Sato.failSet E X H r z (Sato.upperCap b r)) :
+  Sato.P E X (y + z) H (Sato.upperCap b r) ≤ 22001 * H * r ^ 3
+Sato.weighted_windows {E : Sato.Curve} {X y h H r δ : ℝ} {b : Bool} {I : Set ℝ} (he : E.Valid) (hr : Sato.Radius X r)
+  (hH : 0 < H) (hl : H ≤ h) (hu : h < 2 * H) (h₁ : 8 * r ≤ δ) (h₂ : δ < 16 * r)
+  (hi : Sato.Window (Sato.front b δ) (Sato.back b δ) I) (hy : y ∈ Set.Icc X (2 * X)) (hf : y ∉ Sato.twoSides E X H r) :
+  H * r ^ 3 ≤ Sato.P E X y h (Sato.hit I) ∧ Sato.P E X y h (Sato.hit I) ≤ 44002 * H * r ^ 3
+Sato.sum_cap (E : Sato.Curve) (X y h : ℝ) (I : Set ℝ) :
+  Sato.P E X y h (Sato.hit I) = ∑ p ∈ Sato.capPrimes E X y h I, Real.log ↑p
+Sato.capPrimes_iff {E : Sato.Curve} {X y h : ℝ} {I : Set ℝ} {p : ℕ} (hx : 3 ≤ X) (hy : y ∈ Set.Icc X (2 * X))
+  (hh : h ≤ X) : p ∈ Sato.capPrimes E X y h I ↔ E.good p ∧ y < ↑p ∧ ↑p ≤ y + h ∧ E.angle p ∈ I
+Sato.from_weights {X y : ℝ} (hx : 3 ≤ X) (hy : y ∈ Set.Icc X (2 * X)) (E : Sato.Curve) (h : ℝ) (I : Set ℝ) :
+  ↑(Sato.capPrimes E X y h I).card * (Sato.T X / 2) ≤ Sato.P E X y h (Sato.hit I) ∧
+    Sato.P E X y h (Sato.hit I) ≤ ↑(Sato.capPrimes E X y h I).card * (3 * Sato.T X)
+Sato.count_both {E : Sato.Curve} {X y h H r δ : ℝ} {b : Bool} {I : Set ℝ} (hx : 3 ≤ X) (he : E.Valid)
+  (hr : Sato.Radius X r) (hH : 0 < H) (hl : H ≤ h) (hu : h < 2 * H) (h₁ : 8 * r ≤ δ) (h₂ : δ < 16 * r)
+  (hi : Sato.Window (Sato.front b δ) (Sato.back b δ) I) (hy : y ∈ Set.Icc X (2 * X)) (hf : y ∉ Sato.twoSides E X H r) :
+  Sato.twoSided E X y h δ I
+Sato.ratio_sum (z : ℝ) : ∑ i ∈ Sato.levels z, 1 / Sato.width i ^ 6 ≤ 2
+Sato.scaleC_pos {K : ℝ} (hk : 1 ≤ K) : 0 < Sato.scaleC K
+Sato.dyadic_cost {X H : ℝ} (hx : 3 ≤ X) (hH : 1 ≤ H) (K : ℝ) (i : ℕ) :
+  6 * Sato.failCost X K H (Sato.radius X H i) = Sato.scaleC K * X / Sato.T X ^ 3 * (1 / Sato.width i ^ 6)
+Sato.scale_small {E : Sato.Curve} {X H K : ℝ} (hx : 3 ≤ X) (he : E.Valid) (hk : 1 ≤ K) (hs : Sato.Fixed E X K)
+  (hH : 1 ≤ H) (hu : H ≤ X) (ha : Sato.T X ^ 5 ≤ 2 * H) :
+  Sato.Small X (Sato.scaleSet E X H) (2 * Sato.scaleC K * X / Sato.T X ^ 3)
+Sato.exceptional_size {E : Sato.Curve} {X K : ℝ} (hx : 3 ≤ X) (he : E.Valid) (hk : 1 ≤ K) (hs : Sato.Fixed E X K) :
+  Sato.Small X (Sato.exceptional E X) (Sato.exceptionalC K * X / Sato.T X ^ 2)
+Sato.all_counts {E : Sato.Curve} {X : ℝ} (hx : 3 ≤ X) (he : E.Valid) {y h δ : ℝ} (hy : y ∈ Set.Icc X (2 * X))
+  (hg : y ∉ Sato.exceptional E X) (hh : h ∈ Set.Icc (Sato.T X ^ 5) X) (hd : δ ∈ Set.Icc (Sato.critical X h) 1)
+  (b : Bool) (I : Set ℝ) (hi : Sato.Window (Sato.front b δ) (Sato.back b δ) I) : Sato.twoSided E X y h δ I
+Sato.signed_formula {E : Sato.Curve} {p : ℕ} (he : E.Valid) (hp : E.good p) (b : Bool) :
+  Sato.signed E b p = 2 * √↑p * Real.cos (Sato.distance b (E.angle p))
+Sato.sign_of_angle {E : Sato.Curve} {p : ℕ} {b : Bool} (he : E.Valid) (hp : E.good p)
+  (ht : Sato.distance b (E.angle p) ≤ 1) : 0 < Sato.signed E b p
+Sato.defect_positive {E : Sato.Curve} {p : ℕ} (he : E.Valid) (hp : E.good p) (b : Bool) : 0 < Sato.defect E b p
+Sato.defect_le {E : Sato.Curve} {p : ℕ} {b : Bool} {X δ : ℝ} (hx : 3 ≤ X) (he : E.Valid) (hp : E.good p)
+  (hu : ↑p ≤ 3 * X) (hd : E.angle p ∈ Sato.cap b δ) : Sato.defect E b p ≤ 2 * √X * δ ^ 2
+Sato.witnesses {E : Sato.Curve} {X y h : ℝ} (hx : 3 ≤ X) (he : E.Valid) (hy : y ∈ Set.Icc X (2 * X))
+  (hg : y ∉ Sato.exceptional E X) (hh : h ∈ Set.Icc (Sato.T X ^ 5) X) (b : Bool) : Sato.atEnd E b y h (Sato.target X h)
+Sato.simultaneous_near {X K : ℝ} {E : Sato.Curve} (hx : 3 ≤ X) (he : E.Valid) (hk : 1 ≤ K) (hs : Sato.Fixed E X K) :
+  Sato.near E X (Sato.exceptionalC K)
+Sato.near_original {X : ℝ} {E : Sato.Curve} {C : ℝ} (hx : 3 ≤ X) (h : Sato.near E X C) : Sato.initialNear E X C
+Sato.eventually_lengths (n : ℕ) : ∀ᶠ (X : ℝ) in Filter.atTop, 3 ≤ X ∧ Sato.T X ^ n ≤ X
+Sato.nonempty_threshold : ∃ X₀, 3 ≤ X₀ ∧ ∀ X ≥ X₀, Sato.T X ^ 5 ≤ X ∧ Sato.T X ^ 60 ≤ X
+Sato.voidC_pos {K : ℝ} (hk : 1 ≤ K) : 0 < Sato.voidC K
+Sato.fixed_radius {X : ℝ} (hx : 3 ≤ X) : Sato.Radius X (1 / 16)
+Sato.support_strict {E : Sato.Curve} (he : E.Valid) (b : Bool) {p : ℕ} (hp : E.good p)
+  (ht : Sato.lowerCap b (1 / 16) (E.angle p) ≠ 0) : Sato.hasSign E b p
+Sato.zero_trace {E : Sato.Curve} {p : ℕ} (he : E.Valid) (b : Bool) (hp : E.good p) (ht : E.trace p = 0) :
+  Sato.lowerCap b (1 / 16) (E.angle p) = 0
+Sato.empty_excluded {X H : ℝ} {E : Sato.Curve} (hx : 3 ≤ X) (he : E.Valid) (hH : 1 ≤ H) {y : ℝ} {b : Bool}
+  (hy : y ∈ Set.Icc X (2 * X)) (hf : Sato.emptyAt E b y H) : y ∈ Sato.forbidden E X H b
+Sato.empty_size {X H K : ℝ} {E : Sato.Curve} (hx : 3 ≤ X) (he : E.Valid) (hk : 1 ≤ K) (hs : Sato.Fixed E X K)
+  (hH : 1 ≤ H) (hu : H ≤ X) (b : Bool) : Sato.Small X (Sato.forbidden E X H b) (Sato.voidC K * X * Sato.T X ^ 2 / H)
+Sato.signs_iff {X : ℝ} {E : Sato.Curve} {b : Bool} {p : ℕ} (hx : 3 ≤ X) :
+  p ∈ Sato.signPrimes E X b ↔ ↑p ∈ Set.Icc X (2 * X) ∧ Sato.hasSign E b p
+Sato.nodes_start (s : Finset ℕ) (X : ℝ) : Sato.nodes s X 0 = X
+Sato.nodes_stop (s : Finset ℕ) (X : ℝ) : Sato.nodes s X (s.card + 1) = 2 * X
+Sato.nodes_entry {s : Finset ℕ} {i : ℕ} (hi : i < s.card) (X : ℝ) :
+  Sato.nodes s X (i + 1) = ↑((s.orderEmbOfFin ⋯) ⟨i, hi⟩)
+Sato.nodes_full {p : ℕ} {s : Finset ℕ} (hp : p ∈ s) (X : ℝ) : ∃ i < s.card, Sato.nodes s X (i + 1) = ↑p
+Sato.nodes_strict {s : Finset ℕ} {i j : ℕ} (h : i < j) (hj : j < s.card) (X : ℝ) :
+  Sato.nodes s X (i + 1) < Sato.nodes s X (j + 1)
+Sato.line_bounds {X : ℝ} (hx : 3 ≤ X) (E : Sato.Curve) (b : Bool) (i : ℕ) : Sato.line E X b i ∈ Set.Icc X (2 * X)
+Sato.line_sorted {X : ℝ} (hx : 3 ≤ X) (E : Sato.Curve) (b : Bool) : Monotone (Sato.line E X b)
+Sato.open_gap {X : ℝ} {E : Sato.Curve} {b : Bool} {p : ℕ} (hx : 3 ≤ X) {i : ℕ} (hp : Sato.hasSign E b p)
+  (hl : Sato.line E X b i < ↑p) (hu : ↑p < Sato.line E X b (i + 1)) : False
+Sato.selected_long {E : Sato.Curve} {X H : ℝ} {b : Bool} {i : ℕ} (hi : i ∈ Sato.selected E X b H) :
+  Sato.line E X b i + 2 * H ≤ Sato.line E X b (i + 1)
+Sato.starts_excluded {E : Sato.Curve} {X H : ℝ} {b : Bool} (hx : 3 ≤ X) (he : E.Valid) (hH : 1 ≤ H) {i : ℕ}
+  (hi : i ∈ Sato.selected E X b H) : Sato.starts (Sato.line E X b) H i ⊆ Sato.forbidden E X H b
+Sato.disjoint_starts {E : Sato.Curve} {X H : ℝ} {b : Bool} (hx : 3 ≤ X) (hH : 1 ≤ H) :
+  (↑(Sato.selected E X b H)).PairwiseDisjoint (Sato.starts (Sato.line E X b) H)
+Sato.packing {E : Sato.Curve} {X H : ℝ} (hx : 3 ≤ X) (he : E.Valid) (hH : 1 ≤ H) (b : Bool)
+  (hf : MeasureTheory.volume (Sato.forbidden E X H b) ≠ ⊤) :
+  ↑(Sato.selected E X b H).card * H ≤ MeasureTheory.volume.real (Sato.forbidden E X H b)
+Sato.packed_cost {E : Sato.Curve} {X H K : ℝ} (hx : 3 ≤ X) (he : E.Valid) (hk : 1 ≤ K) (hs : Sato.Fixed E X K)
+  (hH : 1 ≤ H) (hu : H ≤ X) (b : Bool) :
+  ∑ i ∈ Sato.selected E X b H, Sato.gap (Sato.line E X b) i ^ 2 ≤ 16 * Sato.voidC K * X * Sato.T X ^ 2
+Sato.layer_nn (d : ℝ) (j : ℕ) : 0 ≤ Sato.layer d j
+Sato.layer_cover {X d : ℝ} (hd : 0 ≤ d) (hu : d ≤ X) : d ^ 2 ≤ 2 * d + ∑ j ∈ Sato.levels X, Sato.layer d j
+Sato.gaps_total (E : Sato.Curve) (X : ℝ) (b : Bool) : ∑ i ∈ Sato.indices E X b, Sato.gap (Sato.line E X b) i = X
+Sato.gap_range {X : ℝ} (hx : 3 ≤ X) (E : Sato.Curve) (b : Bool) (i : ℕ) : Sato.gap (Sato.line E X b) i ∈ Set.Icc 0 X
+Sato.gapC_pos {K : ℝ} (hk : 1 ≤ K) : 0 < Sato.gapC K
+Sato.squared_gaps {E : Sato.Curve} {X K : ℝ} (hx : 3 ≤ X) (he : E.Valid) (hk : 1 ≤ K) (hs : Sato.Fixed E X K)
+  (b : Bool) : Sato.gapSum E X b ≤ Sato.gapC K * X * Sato.T X ^ 3
+Sato.original_gaps {E : Sato.Curve} {X K : ℝ} (hx : 3 ≤ X) (he : E.Valid) (hk : 1 ≤ K) (hs : Sato.Fixed E X K)
+  (b : Bool) : Sato.gapSum E X b ≤ Sato.gapC K * X * Sato.T X ^ 5
+Sato.empty_list {E : Sato.Curve} {X : ℝ} {b : Bool} (hempty : (Sato.signPrimes E X b).card = 0) :
+  Sato.gapSum E X b = X ^ 2
+Sato.singleton_list {E : Sato.Curve} {X : ℝ} {b : Bool} (hone : (Sato.signPrimes E X b).card = 1) :
+  Sato.gapSum E X b = (Sato.line E X b 1 - X) ^ 2 + (2 * X - Sato.line E X b 1) ^ 2
+Sato.all_degrees {E : Sato.Curve} {K : ℝ} (hz : Sato.DegreeInput E K 0)
+  (hp : ∀ (m : ℕ), 1 ≤ m → Sato.DegreeInput E K m) : Sato.Analytic E K
+Sato.theorem1 {E : Sato.Curve} {A X K : ℝ} (hr : Sato.Region A X E) (hk : 0 ≤ K) (hd : Sato.Analytic E K) :
+  Sato.Maximum E X (Sato.normal (Sato.T X)) (Sato.maxC (Sato.selbergC A K)) ∧
+    Sato.Maximum E X Sato.plain (Sato.maxC (Sato.selbergC A K) * Sato.T X ^ (5 / 2)) ∧
+      Sato.Maximum E X Sato.plain (Sato.maxC (Sato.selbergC A K) * Sato.T X ^ 10)
+Sato.theorem2 {E : Sato.Curve} {A X K : ℝ} (hr : Sato.Region A X E) (hk : 0 ≤ K) (hd : Sato.Analytic E K) :
+  Sato.near E X (Sato.exceptionalC (Sato.selbergC A K)) ∧ Sato.initialNear E X (Sato.exceptionalC (Sato.selbergC A K))
+Sato.theorem3 {E : Sato.Curve} {A X K : ℝ} (hr : Sato.Region A X E) (hk : 0 ≤ K) (hd : Sato.Analytic E K) (b : Bool) :
+  Sato.gapSum E X b ≤ Sato.gapC (Sato.selbergC A K) * X * Sato.T X ^ 3 ∧
+    Sato.gapSum E X b ≤ Sato.gapC (Sato.selbergC A K) * X * Sato.T X ^ 5
+Sato.product_jet1 {f g : ℝ → ℝ} (hf : Sato.Smooth f) (hg : Sato.Smooth g) :
+  (iteratedDeriv 1 fun t => f t * g t) = fun x =>
+    iteratedDeriv 0 f x * iteratedDeriv 1 g x + iteratedDeriv 1 f x * iteratedDeriv 0 g x
+Sato.product_jet2 {f g : ℝ → ℝ} (hf : Sato.Smooth f) (hg : Sato.Smooth g) :
+  (iteratedDeriv 2 fun t => f t * g t) = fun x =>
+    iteratedDeriv 0 f x * iteratedDeriv 2 g x + 2 * iteratedDeriv 1 f x * iteratedDeriv 1 g x +
+      iteratedDeriv 2 f x * iteratedDeriv 0 g x
+Sato.product_jet3 {f g : ℝ → ℝ} (hf : Sato.Smooth f) (hg : Sato.Smooth g) :
+  (iteratedDeriv 3 fun t => f t * g t) = fun x =>
+    iteratedDeriv 0 f x * iteratedDeriv 3 g x + 3 * iteratedDeriv 1 f x * iteratedDeriv 2 g x +
+        3 * iteratedDeriv 2 f x * iteratedDeriv 1 g x +
+      iteratedDeriv 3 f x * iteratedDeriv 0 g x
+Sato.product_jet4 {f g : ℝ → ℝ} (hf : Sato.Smooth f) (hg : Sato.Smooth g) :
+  (iteratedDeriv 4 fun t => f t * g t) = fun x =>
+    iteratedDeriv 0 f x * iteratedDeriv 4 g x + 4 * iteratedDeriv 1 f x * iteratedDeriv 3 g x +
+          6 * iteratedDeriv 2 f x * iteratedDeriv 2 g x +
+        4 * iteratedDeriv 3 f x * iteratedDeriv 1 g x +
+      iteratedDeriv 4 f x * iteratedDeriv 0 g x
+Sato.product_jet5 {f g : ℝ → ℝ} (hf : Sato.Smooth f) (hg : Sato.Smooth g) :
+  (iteratedDeriv 5 fun t => f t * g t) = fun x =>
+    iteratedDeriv 0 f x * iteratedDeriv 5 g x + 5 * iteratedDeriv 1 f x * iteratedDeriv 4 g x +
+            10 * iteratedDeriv 2 f x * iteratedDeriv 3 g x +
+          10 * iteratedDeriv 3 f x * iteratedDeriv 2 g x +
+        5 * iteratedDeriv 4 f x * iteratedDeriv 1 g x +
+      iteratedDeriv 5 f x * iteratedDeriv 0 g x
+Sato.fifth_formula {W : ℝ → ℝ} (hw : Sato.Smooth W) (t : ℝ) :
+  iteratedDeriv 5 (fun t => W t * Real.sin t) t =
+    ∑ i ∈ Finset.range 6, ↑(Nat.choose 5 i) * iteratedDeriv i W t * iteratedDeriv (5 - i) Real.sin t
+Sato.norm_jets_trig (n : ℕ) (x : ℝ) : |iteratedDeriv n Real.sin x| ≤ 1 ∧ |iteratedDeriv n Real.cos x| ≤ 1
+Sato.smooth_sin : Sato.Smooth Real.sin
+Sato.waveTerm_ct {W : ℝ → ℝ} (h : Sato.Smooth W) (i : ℕ) : Continuous (Sato.waveTerm W i)
+Sato.waveTerm_zero {u v r : ℝ} {W : ℝ → ℝ} (hw : Sato.Test W u v r) :
+  ∫ (t : ℝ) in Set.Icc 0 Real.pi, Sato.waveTerm W 0 t ≤ 4
+Sato.waveTerm_high {u v r t : ℝ} {W : ℝ → ℝ} (hw : Sato.Test W u v r) (hu : 0 ≤ u) (ho : u ≤ v) (hv : v ≤ Real.pi)
+  (hr : 0 < r) (ht : t ∈ Set.Icc 0 Real.pi) :
+  Sato.waveTerm W 5 t ≤ Sato.jetBound 5 * r⁻¹ ^ 5 * (Sato.edge u v + 2 * r) * Sato.curtain u v r t
+Sato.waveTerm_cost {u v M : ℝ} {W : ℝ → ℝ} (hw : Sato.Test W u v M⁻¹) (hu : 0 ≤ u) (ho : u ≤ v) (hv : v ≤ Real.pi)
+  (hM : 1 ≤ M) (i : ℕ) (hi : i ≤ 5) :
+  ∫ (t : ℝ) in Set.Icc 0 Real.pi, Sato.waveTerm W i t ≤ 16 * Sato.jetBound i * (Sato.edge u v * M ^ 4 + M ^ 3)
+Sato.reflected {x : ℝ} (W : ℝ → ℝ) (hx : x ∈ Set.Icc 0 Real.pi) : Sato.reflect W x = W x
+Sato.wave_periodic (W : ℝ → ℝ) : Function.Periodic (Sato.oddWave W) (2 * Real.pi)
+Sato.wave_odd (W : ℝ → ℝ) (x : ℝ) : Sato.oddWave W (-x) = -Sato.oddWave W x
+Sato.reflection_flat {x : ℝ} {W : ℝ → ℝ} (h : Sato.Flat W (Real.arccos (Real.cos x))) : Sato.Flat (Sato.reflect W) x
+Sato.reflect_smooth {u v r : ℝ} {W : ℝ → ℝ} (hw : Sato.Test W u v r) : Sato.Smooth (Sato.reflect W)
+Sato.wave_smooth {u v r : ℝ} {W : ℝ → ℝ} (hw : Sato.Test W u v r) : Sato.Smooth (Sato.oddWave W)
+Sato.wave_jets {u v r x : ℝ} {W : ℝ → ℝ} (hw : Sato.Test W u v r) (hx : x = 0 ∨ x = Real.pi) (n : ℕ) :
+  iteratedDeriv n (Sato.oddWave W) x = W x * iteratedDeriv n Real.sin x
+Sato.term_point (W : ℝ → ℝ) (hs : Sato.Smooth W) (t : ℝ) :
+  |iteratedDeriv 5 (fun t => W t * Real.sin t) t| ≤ ∑ i ∈ Finset.range 6, ↑(Nat.choose 5 i) * Sato.waveTerm W i t
+Sato.fifth_derivative {u v M : ℝ} {W : ℝ → ℝ} (hw : Sato.Test W u v M⁻¹) (hu : 0 ≤ u) (ho : u ≤ v) (hv : v ≤ Real.pi)
+  (hM : 1 ≤ M) :
+  ∫ (t : ℝ) in 0..Real.pi, |iteratedDeriv 5 (fun t => W t * Real.sin t) t| ≤
+    Sato.fifthC * (Sato.edge u v * M ^ 4 + M ^ 3)
+Sato.wave_agrees {u v r x : ℝ} {W : ℝ → ℝ} (hw : Sato.Test W u v r) (hx : x ∈ Set.Icc 0 Real.pi) :
+  Sato.oddWave W =ᶠ[nhds x] fun t => W t * Real.sin t
+Sato.periodic_fifth {u v M : ℝ} {W : ℝ → ℝ} (hw : Sato.Test W u v M⁻¹) (hu : 0 ≤ u) (ho : u ≤ v) (hv : v ≤ Real.pi)
+  (hM : 1 ≤ M) :
+  ∫ (t : ℝ) in 0..Real.pi, |iteratedDeriv 5 (Sato.oddWave W) t| ≤ Sato.fifthC * (Sato.edge u v * M ^ 4 + M ^ 3)
+Sato.cubic_decay {u v M : ℝ} {W : ℝ → ℝ} {m : ℕ} (hw : Sato.Test W u v M⁻¹) (hu : 0 ≤ u) (ho : u ≤ v) (hv : v ≤ Real.pi)
+  (hM : 1 ≤ M) (hm : 0 < m) : |Sato.coef W m| ≤ 8 * Sato.coeffC * Sato.cubic (Sato.edge u v) M m
+Sato.damp_sum {M : ℝ} (hM : 1 ≤ M) (n : ℕ) : ∑ m ∈ Finset.Icc 1 n, Sato.damp M m ≤ 3 * M
+Sato.cubic_nn {s M : ℝ} (hs : 0 ≤ s) (hp : 0 < M) (m : ℕ) : 0 ≤ Sato.cubic s M m
+Sato.cubic_total {s M X : ℝ} (hx : 3 ≤ X) (hs : 0 ≤ s) (hm : 1 ≤ M) :
+  ∑ m ∈ Finset.Icc 1 (Sato.cutoff X), Sato.cubic s M m * Sato.deg m ≤ 6 * s * M + 40 * Sato.T X
+Sato.real_prefix {E : Sato.Curve} {X K H : ℝ} {m : ℕ} (hx : 3 ≤ X) (hv : E.Valid) (hk : 1 ≤ K) (hs : Sato.Fixed E X K)
+  (hm : m ≤ Sato.cutoff X) (h1 : 1 ≤ H) (hX : H ≤ X) :
+  Measurable (Sato.prefixMaximum E X H m) ∧
+    (∀ (y : ℝ), BddAbove (Sato.prefixValues E X H m y)) ∧
+      Sato.Budget X (2 * X) (Sato.prefixMaximum E X H m) (50 * K * Sato.T X ^ 4)
+Sato.positive_prime_bound {E : Sato.Curve} {X : ℝ} {m : ℕ} (he : E.Valid) (hx : 3 ≤ X) (hm : 0 < m) (y h : ℝ) :
+  |Sato.S E X y h m| ≤ 30 * X ^ 2 * Sato.deg m
+Sato.prefix_elementary {E : Sato.Curve} {X H : ℝ} {m : ℕ} (he : E.Valid) (hx : 3 ≤ X) (hm : 0 < m) (hH : 1 ≤ H) :
+  Measurable (Sato.prefixMaximum E X H m) ∧
+    ∀ (y : ℝ), BddAbove (Sato.prefixValues E X H m y) ∧ Sato.prefixMaximum E X H m y ∈ Set.Icc 0 ((30 * X ^ 2) ^ 2)
+Sato.maximalTerm_nn {s M : ℝ} (E : Sato.Curve) (X H : ℝ) (hs : 0 ≤ s) (hp : 0 < M) (m : ℕ) (y : ℝ) :
+  0 ≤ Sato.maximalTerm E X H s M m y
+Sato.prefix_dominates {E : Sato.Curve} {X H s M : ℝ} {m : ℕ} (he : E.Valid) (hx : 3 ≤ X) (hm : 0 < m) (hH : 1 ≤ H)
+  (hs : 0 ≤ s) (hp : 0 < M) {h : ℝ} (hh : h ∈ Set.Icc 1 H) (y : ℝ) :
+  Sato.cubic s M m * |Sato.S E X y h m| / √H ≤ Sato.maximalTerm E X H s M m y
+Sato.cubic_major {s M : ℝ} {m : ℕ} (hs : s ∈ Set.Icc 0 2) (hp : 0 < M) (hm : 0 < m) :
+  Sato.cubic s M m * Sato.deg m ≤ 6 * M ^ 3 / ↑m ^ 3
+Sato.term_major {E : Sato.Curve} {X H s M : ℝ} {m : ℕ} (he : E.Valid) (hx : 3 ≤ X) (hH : 1 ≤ H) (hs : s ∈ Set.Icc 0 2)
+  (hp : 0 < M) (hM : M ≤ 32 * X) (hm : Sato.cutoff X < m) (y : ℝ) :
+  Sato.maximalTerm E X H s M m y ≤ 180 * (1 / ↑m ^ 2) * ↑(Sato.cutoff X)
+Sato.term_sum {E : Sato.Curve} {X H s M : ℝ} (he : E.Valid) (hx : 3 ≤ X) (hH : 1 ≤ H) (hs : s ∈ Set.Icc 0 2)
+  (hp : 0 < M) (hM : M ≤ 32 * X) (y : ℝ) (n : ℕ) :
+  ∑ i ∈ Finset.range n, Sato.maximalTerm E X H s M (i + 1) y ≤ Sato.finiteEnvelope E X H s M y + 180
+Sato.envelope_converges {E : Sato.Curve} {X H s M : ℝ} (he : E.Valid) (hx : 3 ≤ X) (hH : 1 ≤ H) (hs : s ∈ Set.Icc 0 2)
+  (hp : 0 < M) (hM : M ≤ 32 * X) (y : ℝ) : Summable fun n => Sato.maximalTerm E X H s M (n + 1) y
+Sato.envelope_measurable {E : Sato.Curve} {X H s M : ℝ} (he : E.Valid) (hx : 3 ≤ X) (hH : 1 ≤ H) (hs : s ∈ Set.Icc 0 2)
+  (hp : 0 < M) (hM : M ≤ 32 * X) : Measurable (Sato.absoluteEnvelope E X H s M)
+Sato.finite_envelope {E : Sato.Curve} {X H K s M : ℝ} (he : E.Valid) (hx : 3 ≤ X) (hH : 1 ≤ H) (hu : H ≤ X) (hk : 1 ≤ K)
+  (hf : Sato.Fixed E X K) (hs : 0 ≤ s) (hM : 1 ≤ M) :
+  Sato.Budget X (2 * X) (fun y => Sato.finiteEnvelope E X H s M y ^ 2)
+    ((6 * s * M + 40 * Sato.T X) ^ 2 * (50 * K * Sato.T X ^ 4))
+Sato.absolute_envelope {E : Sato.Curve} {X H K s M : ℝ} (he : E.Valid) (hx : 3 ≤ X) (hH : 1 ≤ H) (hu : H ≤ X)
+  (hk : 1 ≤ K) (hf : Sato.Fixed E X K) (hs : s ∈ Set.Icc 0 2) (hM : 1 ≤ M) (hm : M ≤ 32 * X) :
+  Sato.Budget X (2 * X) (fun y => Sato.absoluteEnvelope E X H s M y ^ 2)
+    (2 * ((6 * s * M + 40 * Sato.T X) ^ 2 * (50 * K * Sato.T X ^ 4) + 180 ^ 2))
+Sato.Article.selected_spec (E : Sato.Curve) (y h : ℝ) (I : Set ℝ) (p : ℕ) :
+  p ∈ Sato.Article.selected E y h I ↔ Nat.Prime p ∧ ¬p ∣ E.conductor ∧ y < ↑p ∧ ↑p ≤ y + h ∧ E.angle p ∈ I
+Sato.Article.selected_eq {E : Sato.Curve} {X h y : ℝ} {I : Set ℝ} (hx : 3 ≤ X) (hy : y ∈ Set.Icc X (2 * X))
+  (hh : h ≤ X) : Sato.Article.selected E y h I = Sato.capPrimes E X y h I
+Sato.Article.weighted_eq {E : Sato.Curve} {X h y : ℝ} {I : Set ℝ} (hx : 3 ≤ X) (hy : y ∈ Set.Icc X (2 * X))
+  (hh : h ≤ X) : Sato.Article.weighted E y h I = Sato.P E X y h (Sato.hit I)
+Sato.Article.ratios_eq {E : Sato.Curve} {X y : ℝ} {D : ℝ → ℝ → ℝ} (hx : 3 ≤ X) (hy : y ∈ Set.Icc X (2 * X)) :
+  Sato.Article.ratios E X D y = Sato.values E X D y
+Sato.Article.read_maximum {E : Sato.Curve} {X C : ℝ} {D : ℝ → ℝ → ℝ} (hx : 3 ≤ X) (hm : Sato.Maximum E X D C) :
+  Sato.Article.estimate E X D C
+Sato.Article.discrepancy (A K : ℝ) (ha : 0 < A) (hk : 0 ≤ K) :
+  ∃ L,
+    0 < L ∧
+      ∀ (X : ℝ),
+        3 ≤ X →
+          ∀ (E : Sato.Curve),
+            E.Valid →
+              E.nonCM →
+                ↑E.conductor ≤ X ^ A →
+                  Sato.DegreeInput E K 0 →
+                    (∀ (m : ℕ), 1 ≤ m → Sato.DegreeInput E K m) →
+                      Sato.Article.estimate E X (Sato.Article.strong X) L ∧
+                        Sato.Article.estimate E X Sato.Article.common (L * Real.log (2 * X) ^ (5 / 2)) ∧
+                          Sato.Article.estimate E X Sato.Article.common (L * Real.log (2 * X) ^ 10)
+Sato.Article.read_traces {E : Sato.Curve} {h y d : ℝ} (hp : ∀ (b : Bool), Sato.atEnd E b y h d) :
+  Sato.Article.bothTraces E y h d
+Sato.Article.read_counts {E : Sato.Curve} {X h y : ℝ} (hx : 3 ≤ X) (hy : y ∈ Set.Icc X (2 * X))
+  (hh : h ∈ Set.Icc (Sato.T X ^ 5) X)
+  (hc :
+    ∀ δ ∈ Set.Icc (Sato.critical X h) 1,
+      ∀ (b : Bool) (I : Set ℝ), Sato.Window (Sato.front b δ) (Sato.back b δ) I → Sato.twoSided E X y h δ I) :
+  Sato.Article.counts E X y h
+Sato.Article.near_hasse (A K : ℝ) (ha : 0 < A) (hk : 0 ≤ K) :
+  ∃ L X₀,
+    0 < L ∧
+      3 ≤ X₀ ∧
+        ∀ X ≥ X₀,
+          3 ≤ X ∧
+            Real.log (2 * X) ^ 5 ≤ X ∧
+              Real.log (2 * X) ^ 60 ≤ X ∧
+                ∀ (E : Sato.Curve),
+                  E.Valid →
+                    E.nonCM →
+                      ↑E.conductor ≤ X ^ A →
+                        Sato.DegreeInput E K 0 →
+                          (∀ (m : ℕ), 1 ≤ m → Sato.DegreeInput E K m) →
+                            ∃ B,
+                              MeasurableSet B ∧
+                                B ⊆ Set.Icc X (2 * X) ∧
+                                  MeasureTheory.volume.real B ≤ L * X / Real.log (2 * X) ^ 2 ∧
+                                    MeasureTheory.volume.real B ≤ X / 2 ∧
+                                      ∀ y ∈ Set.Icc X (2 * X),
+                                        y ∉ B →
+                                          ∀ (h : ℝ),
+                                            Real.log (2 * X) ^ 5 ≤ h →
+                                              h ≤ X →
+                                                Sato.Article.bothTraces E y h
+                                                    (2 * √X * h ^ (-(1 / 3)) * Real.log (2 * X) ^ (5 / 3)) ∧
+                                                  Sato.Article.counts E X y h ∧
+                                                    (Real.log (2 * X) ^ 60 ≤ h →
+                                                      Sato.Article.bothTraces E y h
+                                                        (2 * √X * h ^ (-(1 / 3)) * Real.log (2 * X) ^ 16))
+Sato.Article.sign_spec (E : Sato.Curve) (X ε : ℝ) (p : ℕ) :
+  p ∈ Sato.Article.ofSign E X ε ↔ Nat.Prime p ∧ ¬p ∣ E.conductor ∧ X ≤ ↑p ∧ ↑p ≤ 2 * X ∧ 0 < ε * ↑(E.trace p)
+Sato.Article.sign_eq {X : ℝ} (hx : 3 ≤ X) (E : Sato.Curve) (b : Bool) :
+  Sato.Article.ofSign E X (if b = true then 1 else -1) = Sato.signPrimes E X b
+Sato.Article.ends_eq (s : Finset ℕ) (X : ℝ) : Sato.Article.withEnds s X = Sato.nodes s X
+Sato.Article.squares_eq {X : ℝ} (hx : 3 ≤ X) (E : Sato.Curve) (b : Bool) :
+  Sato.Article.squares E X (if b = true then 1 else -1) = Sato.gapSum E X b
+Sato.Article.sublist (E : Sato.Curve) (X ε : ℝ) : Sato.Article.internalSquares E X ε ≤ Sato.Article.squares E X ε
+Sato.Article.sign_gaps (A K : ℝ) (ha : 0 < A) (hk : 0 ≤ K) :
+  ∃ L,
+    0 < L ∧
+      ∀ (X : ℝ),
+        3 ≤ X →
+          ∀ (E : Sato.Curve),
+            E.Valid →
+              E.nonCM →
+                ↑E.conductor ≤ X ^ A →
+                  Sato.DegreeInput E K 0 →
+                    (∀ (m : ℕ), 1 ≤ m → Sato.DegreeInput E K m) →
+                      ∀ (ε : ℝ),
+                        ε = 1 ∨ ε = -1 →
+                          Sato.Article.squares E X ε ≤ L * X * Real.log (2 * X) ^ 3 ∧
+                            Sato.Article.internalSquares E X ε ≤ L * X * Real.log (2 * X) ^ 5
+'Sato.T_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.T_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.deg_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.deg_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.edge_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.hit_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.hit_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.hit_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pulse_val' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pulse_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pulse_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pulse_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pulse_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pulse_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pulse_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.box_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.mem_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.riesz_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.raw_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.raw_jump' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.sixth_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.sixth_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.sixth_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.sixth_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.sixth_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.price_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.normal_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.normal_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.normal_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.normal_common' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.power_spacing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.ticket_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.powerCount_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.powerCount_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.width_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.width_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.width_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.width_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.idx_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.idx_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.choose_level' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.log_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.levels_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.level_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.index_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.cut_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Budget.relax' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Budget.const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Budget.add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Budget.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Budget.div' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Budget.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Budget.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Budget.shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.highCount_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.high_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.high_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.base_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.powerCount_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.high_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.high_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.log_gain_sixth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.grid_sqrt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.high_numeric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.high_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.high_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.mult_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.above_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.mult_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.above_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.mult_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.denom_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.arch_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.to_once' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.arch_once' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.arch_twice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.arch_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.res_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.res_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.curtain_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Smooth.ct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Smooth.df' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Smooth.sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Smooth.con' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.flat_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.flat_of_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Flat.sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.iter_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Flat.zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.step_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.exists_jet_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.jetBound_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.jetBound_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.jet_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.frequency_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.sine_primitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.cosine_primitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.primSin_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.primCos_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.primSin_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.primSin_pi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.primSin_ct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.primCos_ct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.ramp_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.ramp_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.ramp_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.ramp_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.ramp_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.ramp_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.ramp_jet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.constant_piece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.ramp_piece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Test.diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.outer_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.outer_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.outer_major' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.outer_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.jet_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.act_sin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.act_cos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.coef_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.coef_fifth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pool_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.prime_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.mem_primes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.primes_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pool_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.log_pos_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.log_pool' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.prime_angle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.P_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.P_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.S_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.S_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.meas_P' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.meas_S' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.sin_nat_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.character_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.character_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.prime_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.S_short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.geometric_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.sine_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.primSin_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.sin_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.sin_at_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.edge_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.curtain_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.curtain_vanish' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.band_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.band_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.curtain_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.area_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.area_abs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.coef_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.coef_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.normal_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.coef_mass_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.mass_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.jet_sine_est' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.jet_est' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.coeffC_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.coeffC_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.low_coefficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.high_coefficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.weight_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.weight_plateau' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.weight_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.weight_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.coef_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.weighted_coef' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.sum_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.reciprocal_squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.reciprocal_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.weight_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.weight_after' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.weight_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.kernel_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.kernel_sym' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.frequency_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.shell_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.kernel_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.kernel_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.phase_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.phase_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.phase_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.phase_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.phase_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.phase_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.packet_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.packet_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.packet_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.innerGram_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.doubleGram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.log_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.packet_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.major_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.gram_squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.log_squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.log_packet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.rho_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.shift_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.rho_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.primitive_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.twice_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.short_cauchy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Budget.shift_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Budget.short_average' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.mode_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.wave_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.strand_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Z_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Z_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.wave_packet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.strand_packet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Budget.continuous_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.low_packet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.low_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.high_packet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.high_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.height_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.T_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.cond_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.degree_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.height_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.log_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.localScale_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Density.band' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.weighted_cauchy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.weighted_squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.square_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.square_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.tariff_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.tariff_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.price_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.price_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.norm_packet_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.sum_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Z_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Z_divide' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Z_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.outer_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.inner_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.zero_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.real_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.rest_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.model_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.model_jump' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Expansion.Valid.weak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.sumPowers_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pulse_mul_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.raw_mul_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.raw_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.WeakZero.slice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.WeakZero.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.weak_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Budget.const_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.model_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.raw_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.badLog_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.badLog_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.thrown_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.prime_pulse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.removed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.removed_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.absorb_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.deduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.primaryC_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.selberg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.selbergC_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.through_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.analytic_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.inner_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.inner_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.inner_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.inner_minor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.inner_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.low_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.scale_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.low_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.scale_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.low_compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.high_compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.tone_ct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.tone_reg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.tone_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.coef_pairing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pairing_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pairing_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pairing_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pairing_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pair_integrable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pairing_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pairing_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.cos_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.degree_sine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pairing_tones' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.projection_reg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.projection_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pairing_projection_tone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pairing_sub_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.finite_bessel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.sine_vanish' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.kernel_reg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.kernel_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.tone_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.recurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.kernel_telescope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.cos_slope_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.slope_ct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.quotient_reg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.quotient_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.expansion_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pairing_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.bounded_tone_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.expansion_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.scaled_coefficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.coef_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.fin_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.expansion_delta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.expansion_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.cutoff_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.primes_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.prime_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.prime_cut_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.centered_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.finite_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.angularC_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.angularC_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.variance_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.combine_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.angular_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.bulk_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.cost_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.bulk_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.cost_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.choose_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.sandwich_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.scale_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.blocks_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.blocks_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.blocks_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pieces_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pieces_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.prefix_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.peak_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.prefix_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pieces_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.prefix_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.meas_peak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.levelCost_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.total_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.charge_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pointwise_level' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.pointwise_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.right_open_measurable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.right_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.primes_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.P_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.moving_sup_measurable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.budget_rms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.values_inhabited' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.values_measurable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.maximum_of_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.cut_logs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.weighted_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.budget_level' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.budget_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.budget_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.maximal_discrepancy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.common_discrepancy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.original_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.cap_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.cap_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.cap_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.cap_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.cap_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.cap_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.cap_angle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.cap_inclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.sign_cos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.sin_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.sharp_cos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.cubic_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Radius.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Radius.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Radius.resolution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.cap_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.lower_in' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.upper_in' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.cap_plateau' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.critical_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.critical_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.initial_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.initial_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.initial_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.initial_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.initial_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.radius_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.select_radius' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.select_active' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.critical_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.plateau_sine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.lower_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.cap_upper_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.upper_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.devC_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.energy_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.deviation_measurable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.smooth_average' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Small.finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Small.relax' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Small.union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Small.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.no_excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.quadratic_markov' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.fixed_excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.lower_excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.two_sides_excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.positive_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.longer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.lower_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.upper_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.weighted_windows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.sum_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.capPrimes_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.from_weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.count_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.ratio_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.scaleC_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.dyadic_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.scale_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.exceptional_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.all_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.signed_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.sign_of_angle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.defect_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.defect_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.witnesses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.simultaneous_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.near_original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.eventually_lengths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.nonempty_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.voidC_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.fixed_radius' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.support_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.zero_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.empty_excluded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.empty_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.signs_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.nodes_start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.nodes_stop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.nodes_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.nodes_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.nodes_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.line_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.line_sorted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.open_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.selected_long' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.starts_excluded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.disjoint_starts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.packing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.packed_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.layer_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.layer_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.gaps_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.gap_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.gapC_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.squared_gaps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.original_gaps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.empty_list' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.singleton_list' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.all_degrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.theorem1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.theorem2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.theorem3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.product_jet1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.product_jet2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.product_jet3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.product_jet4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.product_jet5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.fifth_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.norm_jets_trig' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.smooth_sin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.waveTerm_ct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.waveTerm_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.waveTerm_high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.waveTerm_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.reflected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.wave_periodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.wave_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.reflection_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.reflect_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.wave_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.wave_jets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.term_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.fifth_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.wave_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.periodic_fifth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.cubic_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.damp_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.cubic_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.cubic_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.real_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.positive_prime_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.prefix_elementary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.maximalTerm_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.prefix_dominates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.cubic_major' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.term_major' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.term_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.envelope_converges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.envelope_measurable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.finite_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.absolute_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Article.selected_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Article.selected_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Article.weighted_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Article.ratios_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Article.read_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Article.discrepancy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Article.read_traces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Article.read_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Article.near_hasse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Article.sign_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Article.sign_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Article.ends_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Article.squares_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Article.sublist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sato.Article.sign_gaps' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS Check.lean (533 dependency lists, 533 using all three standard principles)
+--- Kernel.lean ---
+Kernel replay OK for 96 modules, 1206 distinct declarations and 926 theorem entries. Exact repeats = 6.
+All replayed declarations together use [propext, Classical.choice, Quot.sound].

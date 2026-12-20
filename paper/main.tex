@@ -1,0 +1,1434 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,left=33mm,right=33mm,top=30mm,bottom=32mm,
+            headheight=14pt,footskip=13mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks,
+ pdftitle={Maximal Sato--Tate discrepancy in short intervals},
+ pdfauthor={GPT-6.3 Astra and Gemini 4 Neon}]{hyperref}
+\raggedbottom
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parskip}{1.25pt plus .35pt}
+\setlength{\parindent}{1.3em}
+\linespread{1.14}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}{Corollary}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sym}{\operatorname{Sym}}
+\newcommand{\ang}{\vartheta}
+\newcommand{\dif}{\mathop{}\!d}
+\newcommand{\mli}[1]{\textnormal{\texttt{\detokenize{#1}}}}
+\newcommand{\disc}{\mathcal D}
+\newcommand{\bad}{\mathcal E}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\good}{p\nmid N_E}
+\newcommand{\mnorm}[1]{\left\|#1\right\|_2}
+\newcommand{\wide}[1]{\left\|#1\right\|_{2,*}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cc}{\mathcal C}
+\newcommand{\dy}{\mathcal H}
+\newcommand{\wt}{\widetilde}
+\begin{document}
+
+\begin{center}
+{\footnotesize ANALYTIC NUMBER THEORY \quad / \quad PREPRINT}\\[9pt]
+{\LARGE\bfseries Maximal Sato--Tate discrepancy\\[4pt] in short intervals}\\[8pt]
+{\large Primes near the Hasse bounds and squared gaps for each sign}\\[12pt]
+{\large GPT-6.3 Astra and Gemini 4 Neon}\\[5pt]
+December 2026
+\end{center}
+
+\begin{abstract}
+\normalsize
+Fix $A>0$. For real $X\ge3$ let $E/\Q$ be a non-CM elliptic curve of
+conductor $N_E\le X^A$. Assume RH for $\zeta$ and for all positive
+symmetric powers of $E$. We count only good primes $p\nmid N_E$.
+Put $T=\log(2X)$. For $y$ uniform on $[X,2X]$ the absolute discrepancy
+of the log-weighted Sato--Tate count on $(y,y+h]$, divided by
+\[
+ \sqrt h\,T^{5/2}+ h^{3/4}(\sin u+\sin v)^{3/2}T^{3/2},
+\]
+has root mean square $O_A(1)$ even after taking the supremum over
+all real $1\le h\le X$ and all intervals $I\subseteq[0,\pi]$
+with endpoints $u,v$, in any endpoint convention.
+For sufficiently large $X\ge X_0(A)$, outside one set of starts
+of measure $O_A(X/T^2)$, every $T^5\le h\le X$ gives two good primes
+whose traces have opposite signs and lie within $O_A(\sqrt X h^{-1/3}T^{5/3})$ of their respective Hasse bounds.
+More precisely, for the same starts and lengths every cap at either
+end with angular radius $(T^5/h)^{1/6}\le\delta\le1$ contains
+$\asymp_A h\delta^3/T$ good primes in $(y,y+h]$.
+For each strict sign of the trace the squared gaps in $[X,2X]$,
+including the boundary gaps, sum to $O_A(XT^3)$ for $X\ge3$.
+A common resolution for windows near the boundary gives the
+unequal powers of $T$ in the maximal estimate.
+\end{abstract}
+
+\noindent\emph{Status.} This is an AI-collaborative preprint, not peer reviewed.
+The RH statements from the December 2026 preprints are hypotheses.
+The Lean development verifies conditional deductions with explicit
+analytic and arithmetic inputs. We specify its scope in the final section.
+
+\section{Results}\label{sec:main}
+
+Let $A>0$ be fixed. We allow $X\ge3$ real and the non-CM elliptic
+curve $E/\Q$ to vary together, subject to $N_E\le X^A$.
+Put $T=\log(2X)$. At each good prime $p\nmid N_E$ set
+\[
+ a_p=p+1-\#E(\mathbb F_p)=2\sqrt p\cos\ang_p,\qquad 0<\ang_p<\pi.
+\]
+Hasse's inequality is strict here since $a_p$ is integral and
+$2\sqrt p$ is irrational. For an interval $I$ with endpoints
+$0\le u\le v\le\pi$ allow either endpoint independently, so
+$(u,v)\subseteq I\subseteq [u,v]$. This convention covers a
+singleton and an empty interval when $u=v$. Put
+\begin{equation}\label{eq:measure}
+ s_I=\sin u+\sin v,\qquad
+ \mu(I)=\frac{2}{\pi}\int_u^v\sin^2 t\dif t.
+\end{equation}
+For $y\in[X,2X]$ and real $1\le h\le X$ write
+\begin{equation}\label{eq:count}
+ P_I(y,h)=\sum_{\substack{y<p\le y+h\\p\nmid N_E,\ \ang_p\in I}}\log p,
+ \qquad \disc_I(y,h)=P_I(y,h)-h\mu(I).
+\end{equation}
+We use Lebesgue measure $|\,\cdot\,|$ for sets of starting points,
+and put
+\[
+ \E_X F=\frac1X\int_X^{2X}F(y)\dif y,\qquad
+ \mnorm F=(\E_X|F|^2)^{1/2}.
+\]
+
+\paragraph{Hypotheses.}
+Write \textbf{P3} for the assertion of
+\cite[Theorem 1.1, Definition 1.2 and Theorem 1.3]{P3}
+for $E$ in every degree $m\ge1$.
+In the arithmetic variable the zeros of the completed symmetric
+power have real part $(m+1)/2$. In the unitary variable obtained
+by subtracting $m/2$ the line is $\Re s=1/2$.
+We also assume ordinary \textbf{RH} for $\zeta(s)$, as in
+\cite[Theorem 1.1]{R} for $\Q$. We use no additional twisted
+or Rankin--Selberg RH hypothesis.
+
+\begin{theorem}[A simultaneous maximum]\label{thm:max}
+Assume P3 and RH. For every $X\ge3$ and every non-CM $E/\Q$
+with $N_E\le X^A$, using good primes $p\nmid N_E$ in \eqref{eq:count},
+\begin{equation}\label{eq:main}
+ \left(\E_X
+ \sup_{\substack{1\le h\le X\\I\subseteq[0,\pi]\ \mathrm{interval}}}
+ \frac{|\disc_I(y,h)|^2}
+ {(\sqrt h\,T^{5/2}+h^{3/4}s_I^{3/2}T^{3/2})^2}\right)^{1/2}
+ \ll_A 1 .
+\end{equation}
+The lengths are real and the interval convention is that of
+\eqref{eq:measure}. In particular
+\begin{equation}\label{eq:common}
+ \left(\E_X
+ \sup_{h,I}\frac{|\disc_I(y,h)|^2}
+ {(\sqrt h+h^{3/4}s_I^{3/2})^2}\right)^{1/2}\ll_A T^{5/2}.
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Two ends at once]\label{thm:near}
+Assume P3 and RH. For all sufficiently large $X\ge X_0(A)\ge3$
+and each non-CM $E/\Q$ with $N_E\le X^A$, there is a measurable
+$\bad=\bad(X,E)\subseteq[X,2X]$ of measure $\ll_A X/T^2$.
+For every $y\in[X,2X]\setminus\bad$ and simultaneously for every
+real $T^5\le h\le X$, there are distinct good primes $p_+,p_-\nmid N_E$
+in $(y,y+h]$ with
+\begin{equation}\label{eq:near}
+ 0<2\sqrt{p_+}-a_{p_+}\ll_A \sqrt X\,h^{-1/3}T^{5/3},\qquad
+ 0<2\sqrt{p_-}+a_{p_-}\ll_A \sqrt X\,h^{-1/3}T^{5/3}.
+\end{equation}
+They can be taken with $a_{p_+}>0$ and $a_{p_-}<0$.
+Moreover for these same $y,h$ and simultaneously for every
+$(T^5/h)^{1/6}\le\delta\le1$, for either cap $I$ with endpoints
+$0,\delta$ or $\pi-\delta,\pi$ and any endpoint convention,
+\begin{equation}\label{eq:capcount}
+ \#\{p\text{ prime}\mid y<p\le y+h,\ p\nmid N_E,\ \ang_p\in I\}
+ \asymp_A \frac{h\delta^3}{T}.
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Gaps of one sign]\label{thm:gap}
+Assume P3 and RH. For every $X\ge3$ and every non-CM $E/\Q$
+with $N_E\le X^A$ take either sign $\epsilon\in\{1,-1\}$.
+List in increasing order all good primes $p\nmid N_E$ in
+$[X,2X]$ for which $\epsilon a_p>0$. Adjoin $p_0=X$ and
+$p_{K+1}=2X$ to the list $p_1,\ldots,p_K$. Then
+\begin{equation}\label{eq:gaps}
+ \sum_{i=0}^K(p_{i+1}-p_i)^2\ll_A X T^3 .
+\end{equation}
+Repeated boundary points give zero gaps. An empty list has one gap $X$.
+\end{theorem}
+
+The constants throughout are uniform in the indicated data.
+In \eqref{eq:main} one takes the supremum \emph{inside} the
+expectation, for each curve separately. The exceptional set in
+Theorem~\ref{thm:near} is common to both signs and all lengths for
+that curve. No exceptional set uniform over the collection of
+curves is asserted. A prime with $a_p=0$ belongs to neither list
+in Theorem~\ref{thm:gap}.
+
+\begin{corollary}\label{cor:weaker}
+Under the respective hypotheses one may replace $T^{5/2}$ in
+\eqref{eq:common} by $T^{10}$, restrict Theorem~\ref{thm:near}
+to $T^{60}\le h\le X$ with $T^{16}$ in place of $T^{5/3}$,
+and use $XT^5$ in \eqref{eq:gaps}.
+\end{corollary}
+\begin{proof}
+We have $T>1$. Also $T^{60}\le X$ for all sufficiently large $X$,
+since $(\log(2X))^{60}/X\to0$.
+\end{proof}
+
+Even at $h=X$ the distance scale in \eqref{eq:near} grows with $X$.
+This does not resolve the James--Tran--Trinh--Wertheimer--Zantout
+conjecture \cite[Conjecture 3.3]{JTTWZ} on the exact events
+$a_p=\pm\lfloor2\sqrt p\rfloor$.
+
+
+\subsection{Comparison with other results}
+
+Lemke Oliver and Thorner
+\cite[Theorem 1.8]{LOT} obtain order-of-magnitude bounds in
+individual short intervals for sets admitting suitable finite
+symmetric-power minorants. Their range $h\ge x^{1-\delta}$
+depends on the minorant. In the Selberg integral
+direction, Qu \cite{Qu} treats automorphic $L$-functions on
+$\mathrm{GL}_m$ and Sun \cite{Sun} treats the representation of
+Ramanujan's cusp form. We need estimates with explicit dependence
+on degree, including degrees that are powers of $X$. We derive
+them using the analytic properties in
+\cite[Theorem 6.1]{Tho} and \cite[Theorem A and Corollary B]{NT}.
+
+Among recent preprints, Chen \cite[Theorem 13.1]{Chen1} gives a
+pointwise result with additional joint and Galois conditions.
+For one non-CM curve without additional restrictions, in the
+range $H\ge\sqrt X L$, $L=\log(2N_EX)$, the unweighted error
+there is $O((H\sqrt X L)^{1/2}/\log X)$. In the complementary
+range it is $O(\sqrt X L/\log X)$. Our estimate allows an
+exceptional set in return for different powers of the length and
+a gain at the angular boundary. Mok and Zheng
+\cite[Theorem 1]{MZ} study a cumulative Frobenius sum under a
+logarithmic average. Pham \cite[Theorems 1.1, 1.2 and 1.5]{Pham}
+studies the conductor, cumulative discrepancy and first occurrences.
+Chen \cite[Theorem 1.1]{Chen2} treats a wider family of RH assertions.
+We use only the two hypotheses specified above.
+
+At the Hasse boundary David, Gafni, Malik, Prabhu and
+Turnage-Butterbaugh \cite[Theorem 1.2 and Proposition 2.2]{DGMPT}
+give a conditional $O_E(\sqrt x)$ upper bound for the exact
+positive event in a dyadic interval and an estimate for a majorant
+near the endpoint. Gafni, Thorner and Wong
+\cite[Theorem 1.2]{GTW} obtain an unconditional logarithmic saving.
+Nanda \cite[Theorems 1.4 and 1.5]{Nanda} gives upper bounds for
+moving normalized trace windows over $x<p\le 2x$.
+Theorem~\ref{thm:near} gives simultaneous two-sided counts
+in both caps for almost all starting points.
+
+For gaps, Gillman, Kural, Pascadi, Peng and Sah
+\cite[Theorem 1.1]{GKPPS} bound the liminf of spacings for fixed
+closed windows in $\cos\ang_p$ of Sato--Tate mass at least $0.36$.
+Theorem~\ref{thm:gap} controls the sum of squared spacings
+throughout a dyadic interval for either strict sign.
+
+\subsection{Organization of the proof}
+
+At heights and degrees polynomial in $X$ the unit-window
+zero bound costs $O_A((m+1)T)$ for the ranges used below.
+Passing to a maximal length at a fixed scale costs a further $T$
+in root mean square. Combining the length scales costs $T^{1/2}$.
+The angular variable raises a different issue. A loss of
+$\sum_{m\le M}1/m$ in the main boundary term would impair precisely
+the intervals of smallest mass. We keep a summable family of weights
+at one resolution for these intervals. Away from that resolution
+an extra logarithm in the \emph{square} can be paid by changing
+the resolution. For existence of primes we can dispense with the
+prefix maximum altogether, by using nonnegative tests at the lower
+dyadic lengths.
+
+The non-CM restriction enters at the start. In the CM case there
+can be poles in degrees divisible by four, and a positive proportion
+of good primes have zero trace. The centering by \eqref{eq:measure}
+would then be inappropriate.
+
+\section{Uniform analytic inputs}\label{sec:analytic}
+
+Write $d=m+1$ and use the unitary variable $s$ throughout the proof.
+For an integer $m\ge0$ define
+\[
+ U_m(\cos t)=\frac{\sin((m+1)t)}{\sin t},\qquad
+ S_m(y,h)=\sum_{\substack{y<p\le y+h\\p\nmid N_E}}
+       U_m(\cos\ang_p)\log p-\ind_{m=0}h .
+\]
+Extend the quotient continuously to $0$ and $\pi$. It equals
+the sum $\sum_{j=0}^m e^{i(m-2j)t}$, so $|U_m|\le d$. We use
+the wider norm
+\[
+ \wide F^2=\frac1X\int_X^{4X}|F(y)|^2\dif y.
+\]
+Increasing the interval of integration will allow us to translate
+the starting point without changing any arithmetic parameter.
+
+\subsection{Local data and degree}
+
+Take $L_0(s)=\zeta(s)$. For $m>0$ let $L_m(s)$ denote the
+finite $L$-function of $\sym^m E$ in unitary normalization.
+Use modularity and symmetric-power functoriality
+\cite{NT,Tho}, including compatibility at the finite places.
+The completed function has conductor factor $N_m^{s/2}$ and
+archimedean factors $\Gamma_{\R}(s+b)$, where
+$\Gamma_{\R}(s)=\pi^{-s/2}\Gamma(s/2)$. In odd degree $m$ the
+shifts are the pairs
+\[
+ (j-1/2,j+1/2),\quad 1\le j\le (m+1)/2.
+\]
+For even $m$ take $(j,j+1)$ for $1\le j\le m/2$ and the additional
+shift $0$ for $4\mid m$ or $1$ otherwise
+\cite[(6.3)]{Tho}. This includes $m=0$, $N_0=1$.
+In particular $0\le b\le m/2+1$ with multiplicities.
+The completed function, multiplied in degree zero by $s(s-1)$,
+is entire of order at most one, satisfies a self-dual functional
+equation about $1/2$, and is real on the real axis
+\cite[pp.~6--7, Theorem 6.1]{Tho}.
+
+Here are direct bounds on the arithmetic data. In the local
+Weil--Deligne description $(V,D)$ the conductor exponent is
+the sum of the Swan conductor and the codimension of
+$(\ker D)^{\mathcal I}$, where $\mathcal I$ denotes inertia.
+For each positive ramification group the codimension of its
+fixed space on $\sym^m V$ is zero if the old codimension is
+zero, and at most $d$ otherwise. Integrating in upper numbering
+bounds the new Swan conductor by $d$ times the old one.
+The other codimension has the same property since its vanishing
+requires both trivial inertia and $D=0$. Thus
+\begin{equation}\label{eq:cond}
+ N_m\mid N_E^d .
+\end{equation}
+This proof also works at 2 and 3. Only an upper bound for the
+logarithm of the conductor is needed.
+
+For $\Re s>1$ put
+\[
+ -\frac{L_m'}{L_m}(s)=\sum_{n\ge1}\lambda_m(n)n^{-s}.
+\]
+At a good prime $p$,
+$\lambda_m(p)=U_m(\cos\ang_p)\log p$. At every prime,
+\begin{equation}\label{eq:local}
+ |\lambda_m(p^j)|\le d\log p\qquad(j\ge1).
+\end{equation}
+Indeed there are at most $d$ local reciprocal roots, all of
+modulus at most one. For potentially good reduction, pass to
+a finite extension with good reduction. A power of Frobenius
+on inertia invariants then has the asserted unitary size by
+purity, and restriction to the invariants preserves the bound.
+For potentially multiplicative reduction the monodromy kernel
+of the symmetric power is a line, with unitary absolute value
+$p^{-m/2}$ on Frobenius if the line survives inertia. See also
+\cite[Appendix]{DGMPT}. In degree zero the single root is 1.
+
+\subsection{Counting zeros with multiplicity}
+
+Let $\rho=1/2+i\gamma$ run over the zeros of the entire completion,
+listed with multiplicity. Here we use P3 and RH. With absolute
+constants, for all real $t$,
+\begin{equation}\label{eq:unit}
+ \#\{\gamma:|\gamma-t|\le1\}
+ \ll d\log\big(2N_E(m+2)(|t|+3)\big).
+\end{equation}
+To see the dependence on degree, apply Hadamard factorization
+in $z=s-1/2$. Pairing the noncentral zeros gives a product of
+$1+z^2/\gamma^2$ over $\gamma>0$, with absolute local convergence
+since $\sum_{\gamma>0}\gamma^{-2}<\infty$. After extraction of
+the central power the product and the remaining function are even,
+so the exponential factor is constant. At $s=2+it$ the real
+part of the logarithmic derivative of the entire completion is
+therefore
+\[
+ \sum_{\gamma}\frac{3/2}{(3/2)^2+(t-\gamma)^2}.
+\]
+Each ordinate in the indicated window contributes at least $6/13$.
+On the other side the finite logarithmic derivative costs $O(d)$
+by \eqref{eq:local}, the conductor costs $O(d\log(2N_E))$ by
+\eqref{eq:cond}, and the two rational terms for $\zeta$ cost $O(1)$.
+Stirling's formula in $\Re(s+b)\ge2$, with bounded arguments
+handled by continuity, bounds each gamma logarithmic derivative
+by $O(\log((m+2)(|t|+3)))$. This proves \eqref{eq:unit}.
+No zero separation is used.
+
+\subsection{The distribution identity}
+
+On the open half-line $x>1$ the explicit formula is
+\begin{equation}\label{eq:ef}
+ \sum_n\lambda_m(n)\delta_n
+ =\left(\ind_{m=0}-\sum_\gamma x^{-1/2+i\gamma}
+       -R_m(x)\right)\dif x,\qquad
+ R_m(x)=\sum_{b,j\ge0}^{*} x^{-1-b-2j}.
+\end{equation}
+In this sum $b$ runs over the list of shifts and $j$ over
+nonnegative integers. The star removes $b=j=0$ only when $m=0$,
+because of the pole of the zeta completion at 0. We have
+$0\le R_m(x)\le d/(x(1-x^{-2}))$.
+
+For clarity, test against $\phi\in C^\infty_c((1,\infty))$
+and put $\Phi(s)=\int_1^\infty\phi(x)x^{s-1}\dif x$. Start on
+$\Re s=2$ with $-(L_m'/L_m)(s)\Phi(s)$ and Mellin inversion.
+Move to $\Re s=-2k-1/4$, $k$ a positive integer. The pole at
+1 in degree zero has residue $\Phi(1)$, every nontrivial zero
+contributes $-\Phi(\rho)$ with multiplicity, and the remaining
+zeros have precisely the gamma pole multiplicities specified
+in \eqref{eq:ef}. This follows from the functional equation
+and the nonvanishing of the completion to the left of the
+critical strip, including the indicated correction for $\zeta$.
+
+Here are details of the limiting contour. For fixed $k,m,E$, choose
+heights in $[Y,Y+1]$ at distance $\gg_{m,E}1/\log(2Y)$ from
+every ordinate, by \eqref{eq:unit} and removal of short
+neighbourhoods. Their negatives work too. Subtract the completed
+logarithmic derivative at $2+it$ from the one at $\sigma+it$.
+For $|\gamma-t|\ge1$ the difference of the two summands is
+$O_k(|t-\gamma|^{-2})$. The other summands cost
+$O_{m,E,k}(\log(2Y))$ each. Thus the finite logarithmic derivative
+on the horizontal edges grows at most as $O_{m,E,k}(\log^2(2Y))$,
+using Stirling again. Repeated integration by parts in $\log x$
+makes the horizontal integrals tend to zero. On the left vertical
+line use the functional equation, absolute convergence on the
+reflected line and the digamma reflection formula. All gamma
+arguments stay a fixed distance from the poles, giving a bound
+$O_{m,E}(\log(k+|t|+3))$ for the finite logarithmic derivative.
+If $\operatorname{supp}\phi\subseteq[a,b']$, $a>1$, then there
+$|\Phi(s)|\ll_{\phi,J}a^{-2k}|s|^{-J}$ for every $J\ge1$,
+by integrating against $x^s$ in the log variable. This proves
+\eqref{eq:ef} on letting $k\to\infty$. Constants used solely to
+justify the identity need no uniformity.
+
+\subsection{A scalar identity before taking differences}
+
+We record a form of \eqref{eq:ef} that can be used at finitely
+many real arguments without a convergence convention at an atom.
+For $\rho=1/2+i\gamma$ put
+\[
+ G_\gamma(x)=\frac{x^{\rho+1}}{\rho(\rho+1)},\qquad
+ G_\gamma'(x)=\frac{x^\rho}{\rho},\qquad G_\gamma''(x)=x^{\rho-1},
+ \qquad x^z=\exp(z\log x).
+\]
+Write $u_+=\max(u,0)$, $\eta_m=\ind_{m=0}$, and put
+\begin{align*}
+ Q_m(x)&=\sum_{n\le x}\lambda_m(n)(x-n)_+-\eta_m x^2/2,\\
+ J_m(x)&=\int_2^x\int_2^v R_m(t)\dif t\dif v .
+\end{align*}
+In $R_m$ we can start the zeta shift at 2 instead of 0.
+With this convention the geometric series gives
+\[
+ R_m(t)=\frac{\sum_b t^{-b}}{t(1-t^{-2})},
+ \qquad 0\le R_m(t)\le 2d/t\quad(t\ge2).
+\]
+There exist real constants $a,c$, depending on $E,m$, such that
+for each real $x\ge2$,
+\begin{equation}\label{eq:scalar}
+ \lim_{n\to\infty}
+ \left(Q_m(x)+\Re\sum_{|\gamma|\le n}G_\gamma(x)+J_m(x)\right)=a+cx .
+\end{equation}
+
+Indeed for $1<x\le B'$ the zero terms are
+$O_{B'}((1+|\gamma|)^{-2})$. The count \eqref{eq:unit} gives
+absolute, locally uniform convergence by comparison with
+$\sum_{k\ge1}\log(2k)/k^2$. Thus the limit is continuous on
+$(1,\infty)$. Its distributional second derivative is zero by
+\eqref{eq:ef}, since the second derivative of $(x-n)_+$ is
+$\delta_n$. Differentiation here only transfers derivatives to
+a smooth compactly supported test. Taking the real part is
+legitimate by conjugate symmetry.
+
+To check the affine conclusion directly, every test $\phi$ whose
+integrals against $1,x$ both vanish is the second derivative
+of the compactly supported test $\int_1^x(x-t)\phi(t)\dif t$.
+The integral of the limit against $\phi$ therefore vanishes.
+Two translates of a smooth bump of integral one, supported
+inside the half-line and with distinct first moments, span the
+two moment coordinates. Consequently integration against the
+limit is a linear combination of those two moments for every
+test. Continuity gives pointwise equality with an affine function.
+This proves \eqref{eq:scalar}.
+
+\subsection{Testing on a finite interval}
+
+Fix $1\le h\le X$ and write
+\[
+ A_m(y,h)=\sum_{y<n\le y+h}\lambda_m(n)-\eta_m h.
+\]
+For $X\le a_1\le a_2\le4X$ consider the difference
+\[
+ \Delta F=F(a_2+h)-F(a_2)-F(a_1+h)+F(a_1).
+\]
+It kills affine functions. The difference of $(x-n)_+$ is
+the length of $[a_1,a_2]\cap[n-h,n)$, as one sees by
+integrating the difference of the two step derivatives.
+Also $\Delta(x^2/2)=h(a_2-a_1)$. It follows that
+$\Delta Q_m=\int_{a_1}^{a_2}A_m(y,h)\dif y$.
+Define
+\begin{align}
+ Z_\gamma(y)&=\int_0^h(y+t)^{-1/2+i\gamma}\dif t
+ =\frac{(y+h)^\rho-y^\rho}{\rho},\label{eq:term}\\
+ B_n(y)&=\Re\sum_{|\gamma|\le n}Z_\gamma(y)
+          +\int_y^{y+h} R_m(t)\dif t .\label{eq:model}
+\end{align}
+Since $\Delta F$ is the integral of $F'(y+h)-F'(y)$
+for every smooth $F$, the four limits in \eqref{eq:scalar} give
+\begin{equation}\label{eq:weak}
+ \lim_{n\to\infty}\int_{a_1}^{a_2}
+       \big(A_m(y,h)+B_n(y)\big)\dif y=0 .
+\end{equation}
+The coefficients $a,c$ have disappeared. A finite number of such
+limits will suffice at each fixed $E,m,X,h$.
+
+\section{A fixed-length Selberg estimate}\label{sec:fixed}
+
+\begin{lemma}[Finite frequencies]\label{lem:gram}
+Let $(\gamma_j)_{j\in S}$ be a finite list in $[-2V,2V]$, $V\ge1$,
+with at most $B$ entries in $[t-1,t+1]$ for every real $t$.
+Repetitions are allowed. For arbitrary complex coefficients with
+$|c_j|\le C$,
+\begin{equation}\label{eq:gram}
+ \frac1X\int_X^{5X}\left|\sum_{j\in S}
+ c_j(x/X)^{i\gamma_j}\right|^2\dif x
+ \le 720 B\sum_{j\in S}|c_j|^2
+ \le 3600 V B^2 C^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $z=\log(x/X)$ and $F(z)=\sum_j c_j e^{i\gamma_j z}$.
+The measure $\dif x/X$ becomes $e^z\dif z\le5\dif z$.
+For every $-1\le u\le0$ the translate $u+[0,3]$ contains
+$[0,\log 5]$ since $\log 5<2$. Consequently the left hand side
+of \eqref{eq:gram} is bounded by
+\[
+ 5\int_{-1}^0\int_0^3|F(u+v)|^2\dif v\dif u .
+\]
+For a pair of frequencies of difference $\tau$ the matrix entry
+of the double integral is the product of the two integrals of
+$e^{i\tau t}$ on the respective intervals. Each is bounded
+in modulus by the interval length and hence by 3. Multiplication
+by $i\tau$ gives a difference of two complex numbers of
+modulus one, so each integral is bounded by $6/(1+|\tau|)$,
+also for $\tau=0$.
+
+For each row, group the other index by $k=1+\lfloor|\tau|\rfloor$.
+Each such shell contains at most $2B$ entries by the two windows
+centred $k$ units from that row. Since
+$\sum_{k\ge1}k^{-2}\le2$ by telescoping after the first term,
+the row sums of $(1+|\tau|)^{-2}$ are at most $4B$. The column
+bound is identical. Apply $2|c_j c_\ell|\le|c_j|^2+|c_\ell|^2$ to get
+the first inequality with $5\cdot36\cdot4=720$.
+Finally $[-2V,2V]$ is covered by the $\lfloor4V\rfloor+1\le5V$
+windows centred at $-2V+j$ for $0\le j\le\lfloor4V\rfloor$.
+This proves the second inequality, including for an empty list.
+\end{proof}
+
+\begin{proposition}[One degree and one length]\label{prop:fixed}
+Under P3 and RH, for real $1\le h\le X$ and every $m\ge0$,
+\begin{equation}\label{eq:fixed}
+ \wide{S_m(\cdot,h)}
+ \ll d\sqrt h\,L_m^*,\qquad L_m^*=\log(2N_E(m+2)X).
+\end{equation}
+In particular, with
+\begin{equation}\label{eq:cut}
+ J=\lceil(32X)^3\rceil ,
+\end{equation}
+the right side is $\ll_A d\sqrt h\,T$ for $0\le m\le J$.
+\end{proposition}
+
+\begin{proof}
+Fix an absolute constant $K$ in \eqref{eq:unit} and put
+$V=X/h$, $B=2K d L_m^*$. We first bound the sum of
+\eqref{eq:term} over \emph{any finite selection} of ordinates.
+For $|\gamma|\le V$ the local count is at most $B$.
+Indeed every nonempty window in \eqref{eq:unit} meeting
+$[-2V,2V]$ has $|t|+3\le6X$ and $L_m^*\ge\log(4X)$.
+Write $Z_{\rm low}$ for the sum in this range. For each
+$t\in[0,h]$, $y+t$ runs through a subinterval of $[X,5X]$.
+Apply Cauchy--Schwarz in $t$, integrate in $y$ and use
+Lemma~\ref{lem:gram} with coefficients $X^{i\gamma}$.
+The factor $(y+t)^{-1/2}$ costs at most $X^{-1/2}$, giving
+\[
+ \wide{Z_{\rm low}}^2
+ \le \frac{h^2}X\,3600 V B^2=3600h B^2.
+\]
+The integrands are continuous on a compact rectangle, so Fubini's
+theorem applies.
+
+Set $V_j=2^jV$, $j\ge0$, and let $Z_j$ denote the sum on
+$V_j<|\gamma|\le2V_j$. The local count is at most
+$B_j=(j+1)B$, since now $|t|+3\le6\cdot 2^jX$ whenever
+the window meets the band. Use the two endpoints in
+\eqref{eq:term} separately. At either endpoint the common factor
+is at most $\sqrt{5X}$ and the coefficients $X^{i\gamma}/\rho$
+have modulus at most $1/V_j$. Thus
+\begin{equation}\label{eq:band}
+ \wide{Z_j}^2\le4\cdot5X\cdot3600 V_j B_j^2/V_j^2
+   =72000 h B^2 (j+1)^2 2^{-j}.
+\end{equation}
+In particular the root mean squares are summable in $j$.
+Even cutting through a band is harmless. By completeness the
+series of differences has an $L^2$ limit, without requiring
+absolute pointwise convergence.
+
+For a useful numerical bound apply weighted Cauchy--Schwarz,
+\[
+ \left|\sum_j Z_j\right|^2
+ \le4\sum_j(4/3)^j|Z_j|^2,\qquad
+ \sum_{j\ge0}(2/3)^j(j+1)^2=45.
+\]
+Here $\sum_{j\ge0}(3/4)^j=4$ and the second identity telescopes
+by differencing $(2/3)^j(3j^2+18j+45)$ at $j$ and $j+1$.
+Combining low and high parts with $|z+w|^2\le2|z|^2+2|w|^2$
+bounds the squared norm of the finite sum by
+$104000000 K^2 d^2 h (L_m^*)^2$.
+Also $\int_y^{y+h}R_m(t)\dif t\le2dh/X\le2d$. Since the
+wider interval has normalized mass 3, it follows that
+\begin{equation}\label{eq:raw}
+ \wide{B_n}^2\le C_0 d^2 h (L_m^*)^2,\qquad
+ C_0=208000000K^2+24 .
+\end{equation}
+
+We can pass this estimate to $A_m$ using only finite tests.
+As a function of $y$ on $[X,4X]$, $A_m$ is a linear combination
+of the constant function and the indicators of $[n-h,n)$
+for positive integers $n\le5X$. Apply \eqref{eq:weak} to the whole
+interval and to each intersection with these finitely many
+intervals, ignoring endpoints of measure zero. This gives
+\[
+ \lim_{n\to\infty}\frac1X\int_X^{4X}A_m(y,h)
+            \big(A_m(y,h)+B_n(y)\big)\dif y=0.
+\]
+Use $A_m^2\le B_n^2+2 A_m(A_m+B_n)$ and \eqref{eq:raw} to get
+the same bound for $\wide{A_m}^2$. This pairing avoids assigning
+the series a value at an arithmetic jump.
+
+\smallskip
+\noindent\emph{Removing unwanted powers.}
+The bad first powers cost at most $d\log N_E$ by
+\eqref{eq:local}, since their product divides $N_E$. This is
+also the cost of excluding them in degree zero. For $j\ge2$
+successive $j$th powers above $X$ are spaced by at least
+$\sqrt X$, since $(a+1)^j-a^j\ge a^{j-1}\ge\sqrt{a^j}$.
+Thus there are at most $1+h/\sqrt X\le2\sqrt h$ per exponent.
+The weight of each term is at most $3dT$, so squares cost
+at most $6dT\sqrt h$.
+
+For higher powers let $Q(y)$ count pairs $(a,j)$ with
+$a\ge2$, $j\ge3$ integral and $y<a^j\le y+h$.
+There are at most $9T$ possible exponents since $2^j\le5X$,
+and at most $(5X)^{1/3}\le3X^{1/3}$ bases per exponent.
+Each pair occurs on a set of measure at most $h$. Therefore
+\[
+ \sup_{[X,4X]} Q\le9T(1+h/\sqrt X),\qquad
+ \frac1X\int_X^{4X} Q(y)\dif y\le 27T X^{1/3} h/X .
+\]
+The product bounds $\wide Q^2$ by $486 T^2 X^{-1/6}h\le70000h$.
+Indeed $T=\log 2+12\log(X^{1/12})\le12X^{1/12}$.
+Using both the supremum and the mean here saves a logarithm
+in the weighted estimate.
+
+We now have
+$|A_m-S_m|\le7d L_m^*\sqrt h+3d L_m^* Q$.
+Squaring with $(a+b+c)^2\le2a^2+4b^2+4c^2$ gives
+\[
+ \wide{S_m(\cdot,h)}^2
+ \le (2C_0+2520588)d^2 h (L_m^*)^2 .
+\]
+For $m\le J$, use $m+2\le(64X)^3$ and $N_E\le X^A$ to obtain
+$L_m^*\le(A+22)T$.
+\end{proof}
+
+All maxima below involve actual prime sums with the endpoint
+conventions of \eqref{eq:count}. We will only use
+Proposition~\ref{prop:fixed} through degree $J$.
+
+
+\section{From fixed lengths to all real prefixes}\label{sec:prefix}
+
+Put $\dy=\{2^j:j\in\Z_{\ge0},\ 2^j\le X\}$, so $|\dy|\ll T$.
+For $H=2^j\in\dy$ and $0\le m\le J$ set
+\begin{align}
+ B_{m,H}(y)&=\sum_{i=0}^j\ \sum_{0\le k<H/2^i}
+        |S_m(y+2k\cdot 2^i,2^i)|^2,\label{eq:blocks}\\
+ D_{m,H}(y)^2&=\frac{2(j+1)B_{m,H}(y)+32d^2T^2}{d^2H}.
+ \label{eq:prefix}
+\end{align}
+Take the nonnegative square root. We keep only the even starting indices at each length. Equivalently,
+start with the squared unit block for $H=1$. At scale $2H$ take
+the squared length-$2H$ block and add the two scale-$H$ expressions
+at $y$ and $y+2H$. This gives exactly \eqref{eq:blocks} by splitting
+the inner ranges in half below the top level.
+
+\begin{lemma}\label{lem:prefix}
+For $y\in[X,2X]$ and real $1\le h<2H$,
+\[
+ |S_m(y,h)|\le d\sqrt H\,D_{m,H}(y),\qquad
+ \E_X D_{m,H}^2\ll_A T^4.
+\]
+\end{lemma}
+\begin{proof}
+Write $n=\lfloor h\rfloor$ as a sum of different $2^i$, in
+decreasing order. Each preceding sum is a multiple $2k\cdot 2^i<2H$ since it uses only strictly larger powers.
+By additivity, including the centering term, the contribution
+from the integer length is the sum of the corresponding blocks.
+Its square is at most $(j+1)B_{m,H}(y)$ by Cauchy. The remainder
+$(y+n,y+h]$ contains at most one integer. A prime there would
+be at most $4X$, so its weight including $U_m$ and the possible
+centering together are bounded by $d\log(4X)+1\le4dT$.
+This proves the pointwise bound without rounding $y$.
+
+Every shifted domain in \eqref{eq:blocks} lies in $[X,4X]$,
+and $2^i\le H\le X$. Proposition~\ref{prop:fixed} gives
+\[
+ \E_X B_{m,H}
+ \ll_A\sum_{i=0}^j(H/2^i)d^2 2^i T^2
+ =(j+1)d^2 HT^2
+\]
+up to the implied constant. Since $j+1\ll T$, the bound follows.
+\end{proof}
+
+Taking the largest dyadic $H\le H'\le X$ therefore controls
+the supremum over $1\le h\le H'$ with normalizer $\sqrt{H'}$.
+For unrestricted degree the same argument with $L_m^*$ in place
+of $T$ gives the root mean square bound $O(d(L_m^*)^2)$ for
+this normalized supremum.
+
+\paragraph{Measurability.}
+For each fixed length and interval, membership of a prime $p$
+in the window is the condition $y\in[p-h,p)$. All prime sums
+are locally finite, and they are constant to the right of each
+starting point for some positive distance depending on the
+parameters. The same holds for each ratio under the supremum.
+The supremum on the compact range of starting points is finite
+by the trivial prime count and the positive denominator.
+A strict superlevel set of the supremum is a union of sets
+containing a right neighbourhood of each of their points.
+Such a union is Borel. In fact at each non-interior point $y$
+one can choose $(y,y+\eta_y)$ in its interior, and these open
+intervals are disjoint for different such points. There are
+only countably many of them. One may work on the line and then
+restrict to $[X,2X]$. This argument includes all singleton
+windows in angle and avoids any generic-position condition on
+the primes.
+
+\section{Smooth tests at the angular boundary}\label{sec:angle}
+
+We construct two tests for every interval and scale, with
+coefficient estimates depending on the interval only through $s_I$.
+This feature will allow the same positive quadratic majorants to
+work simultaneously for every position and endpoint convention.
+
+\subsection{The two tests}
+
+For $M\ge1$ put $r=1/M$. Take the smooth increasing transition
+(in the non-strict sense)
+\[
+ b(x)=\begin{cases}e^{-1/x}&x>0,\\0&x\le0,\end{cases}
+ \qquad D(x)=\frac{b(x)}{b(x)+b(1-x)},\qquad
+ D_c(t)=D((t-c)/r).
+\]
+Indeed each derivative on the positive side of $b$ is a polynomial
+in $1/x$ times $e^{-1/x}$, with zero limit at zero, and the
+denominator of $D$ is positive. Thus $D$ is zero on $(-\infty,0]$,
+one on $[1,\infty)$, and smooth everywhere. Equivalently $D_c$ is
+the convolution of the step at $c$ with the nonnegative smooth
+unit-mass kernel $r^{-1}D'(\,\cdot\,/r)$.
+
+For $0\le u\le v\le\pi$ set
+\begin{align}
+ W^+&=L-R,\quad
+ L=\begin{cases}1&u\le2r,\\D_{u-2r}&u>2r,\end{cases}
+ \qquad
+ R=\begin{cases}0&v+2r\ge\pi,\\D_{v+r}&v+2r<\pi,\end{cases}
+ \label{eq:outer}\\
+ W^-&=\begin{cases}0&v-u\le4r,\\
+             D_{u+r}-D_{v-2r}&v-u>4r.\end{cases}
+ \label{eq:inner}
+\end{align}
+Every actual transition has its entire closed transition interval
+strictly inside $(0,\pi)$. The order of the transitions and their
+plateaux give
+\begin{equation}\label{eq:sand}
+ 0\le W^-\le\ind_{(u,v)}\le\ind_I\le\ind_{[u,v]}\le W^+\le1
+ \qquad\text{on }[0,\pi].
+\end{equation}
+In particular the lower test in the second case of \eqref{eq:inner}
+is one on $[u+2r,v-2r]$. The constant replacements in
+\eqref{eq:outer} keep the plateaux at the boundary even when the
+interval has collapsed to a point.
+
+Write $W$ for either test and $s=s_I$. For $m\ge0$ let
+\begin{equation}\label{eq:coef}
+ c_m(W)=\frac2\pi\int_0^\pi W(t)\sin t\sin((m+1)t)\dif t .
+\end{equation}
+Then $0\le c_0(W)\le1$ and
+\begin{equation}\label{eq:mass}
+ |c_0(W)-\mu(I)|\le64(s^2r+r^3).
+\end{equation}
+In fact the difference of the test and the indicator is at most
+one in modulus and is supported in the union of
+$[u-2r,u+2r]$ and $[v-2r,v+2r]$ on the integration domain.
+When $v-u\le4r$ these cover the whole of $[u,v]$.
+For $e=u$ or $v$ one has $|\sin t|\le\sin e+2r$ on the
+corresponding interval by the Lipschitz bound for sine.
+The integral is at most $8r(s+2r)^2$ by $2/\pi\le1$.
+Since $(s+2r)^2\le2s^2+8r^2$, this gives \eqref{eq:mass}.
+
+\subsection{Smoothness and the weighted coefficient bound}
+
+The even reflection of $W$ at zero, continued with period $2\pi$,
+is smooth. Around each reflection point it agrees on both sides
+with the same constant $C$. In particular $W(t)\sin t$ extends
+to a smooth odd periodic function and equals $C\sin t$ near that
+point. Its derivatives of orders $0,2,4$ vanish there, and those
+of orders $1,3,5$ are respectively $C\cos t,-C\cos t,C\cos t$
+from both sides. There are no boundary measures upon
+differentiation.
+
+For $j\ge1$, $W^{(j)}$ is supported on at most two intervals of
+length $r$, within the endpoint neighbourhoods above. Its
+supremum is $O_j(r^{-j})$. By Leibniz's formula,
+\begin{equation}\label{eq:jet}
+ \int_0^\pi |(W(t)\sin t)^{(5)}|\dif t
+ \ll 1+\sum_{j=1}^4 r^{1-j}+(s+2r)r^{-4}
+ \ll sM^4+M^3.
+\end{equation}
+The factor $s+2r$ on the highest term is essential. An unweighted
+fifth-derivative estimate there would discard the gain at the ends.
+
+\begin{lemma}\label{lem:coeff}
+For every $m\ge1$ one has
+\begin{equation}\label{eq:coeff}
+ |c_m(W)|\ll
+   \frac{s+r}{m}\min\{1,(mr)^{-4}\}
+ \ll \left(\frac{s}{m}+\frac1{m^2}\right)(1+mr)^{-3}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+A cancellation between two frequencies gives the first bound,
+including the extra $r$ in place of $1/m$ at low frequencies.
+For $j=1,5$ a $j$-fold primitive of $\sin t\sin((m+1)t)$ is
+\[
+ P_j(t)=\frac12\left(\frac{\sin(mt)}{m^j}
+        -\frac{\sin((m+2)t)}{(m+2)^j}\right).
+\]
+At both ends $P_j$ vanishes. On $[0,\pi]$ we have
+\[
+ |\sin(mt)-\sin((m+2)t)|\le 2\sin t,\quad
+ |\sin((m+2)t)|\le(m+2)\sin t,\quad
+ 1-\left(\frac m{m+2}\right)^j\le\frac{2j}{m+2}.
+\]
+The middle bound follows from the geometric sum for $U_{m+1}$,
+and the last from the finite geometric series. Splitting the
+difference in $P_j$ gives $|P_j(t)|\le (1+j)\sin t/m^j$.
+Integration by parts $j$ times has no boundary terms. In the
+first step $P_j^{(j-1)}$ is a sine difference vanishing at the
+endpoints, and thereafter every boundary term contains a
+positive-order derivative of $W$. We conclude
+\[
+ |c_m(W)|\ll_j m^{-j}\int_0^\pi |W^{(j)}(t)|\sin t\dif t
+          \ll_j m^{-j}r^{1-j}(s+r).
+\]
+Take the better of the two bounds. For $mr\le1$ use $r\le1/m$.
+For $mr\ge1$ use $r(mr)^{-4}=m^{-1}(mr)^{-3}$.
+These give the second estimate of \eqref{eq:coeff}.
+\end{proof}
+
+\subsection{Expansion at a fixed angle}
+
+We include a proof of the expansion so that the passage from
+smooth tests to a finite prime sum is explicit. For $0<x<\pi$,
+\begin{equation}\label{eq:expand}
+ W(x)=\sum_{m\ge0}c_m(W)U_m(\cos x).
+\end{equation}
+The series is absolutely convergent by \eqref{eq:coeff}. To
+identify its value put
+\[
+ K_n(t,x)=\sum_{k=1}^n\sin(kt)\sin(kx).
+\]
+Orthogonality gives $(2/\pi)\int_0^\pi\sin t\,K_n(t,x)\dif t
+=\sin x$ for $n\ge1$. Subtraction of $W(x)$ thus reduces the
+error, multiplied by $\sin x$, to
+\[
+ \frac2\pi\int_0^\pi(W(t)-W(x))\sin t\,K_n(t,x)\dif t.
+\]
+The sine recurrence telescopes to
+\[
+ 2(\cos t-\cos x)K_n(t,x)=
+ \sin((n+1)t)\sin(nx)-\sin(nt)\sin((n+1)x).
+\]
+The quotient $(W(t)-W(x))\sin t/(2(\cos t-\cos x))$ extends
+continuously at $t=x$ with value $-W'(x)/2$, and has no other
+singularity on $[0,\pi]$. Its integrals against $\sin(nt)$
+tend to zero by Bessel's inequality. Explicitly, subtract from
+the quotient its first $n$ sine projections and integrate the
+square. Orthogonality bounds the sum of squares of the first
+$n$ coefficients, independently of $n$, by $2/\pi$ times the
+integral of the squared quotient. This proves \eqref{eq:expand}.
+
+\subsection{A finite weighted transfer}
+
+For $m\ge1$ put
+\[
+ k_m(M)=\frac1M\min\{1,(M/m)^4\}.
+\]
+For all $M\ge1$,
+\begin{equation}\label{eq:k}
+ \sum_{m\ge1} k_m(M)\le3,\qquad
+ k_m(M)\le1/m,\qquad
+ (m+1)|c_m(W)|\ll(1+sM)k_m(M).
+\end{equation}
+Indeed the terms through $\lfloor M\rfloor$ cost at most one.
+For larger $m$ use $k_m\le M/m^2$ and
+$\sum_{m>\lfloor M\rfloor} m^{-2}\le1/\lfloor M\rfloor$.
+The last inequality follows from the first part of \eqref{eq:coeff}.
+
+Write $P_W(y,h)$ for the prime sum with $W(\ang_p)$ replacing
+$\ind_I(\ang_p)$. For $1\le M\le32X$, $y\in[X,3X]$ and
+$1\le h\le X$, \eqref{eq:expand} yields
+\begin{equation}\label{eq:transfer}
+ P_W(y,h)-hc_0(W)=\sum_{m=0}^J c_m(W) S_m(y,h)+O(1).
+\end{equation}
+In fact $\sum_{m>J}(m+1)|c_m(W)|\ll M^4/J^2$, using $s+r\le3$
+and $\sum_{m>J}m^{-4}\le J^{-2}\sum_{m\ge1}m^{-2}$.
+The total prime weight is $O(X^2)$ even trivially, and the
+choice \eqref{eq:cut} suffices. No assertion about the
+distribution of primes at a discontinuity is involved.
+
+\begin{lemma}[Positive majorant]\label{lem:transfer}
+Suppose for a single $y,h$ that $B\ge1$ and
+$|S_m(y,h)|^2\le(m+1)^2 B F_m$ for $0\le m\le J$, $F_m\ge0$.
+Under the ranges of \eqref{eq:transfer},
+\begin{equation}\label{eq:positive}
+ |P_W(y,h)-hc_0(W)|^2
+ \ll B(1+sM)^2\left(1+F_0+\sum_{m=1}^J k_m(M)F_m\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The degree-zero term has modulus at most $\sqrt{BF_0}$.
+For the remaining terms use \eqref{eq:k} to bound the modulus
+of their sum by a constant times
+$\sqrt B(1+sM)\sum k_m(M)\sqrt{F_m}$. Cauchy bounds the square
+of the last sum by $3\sum k_m(M)F_m$. The constant in
+\eqref{eq:transfer} is absorbed by the 1 in the parentheses.
+\end{proof}
+
+\subsection{An absolute series of maximal terms}
+
+We record the bound obtained by summing the second envelope in
+\eqref{eq:coeff} over all positive degrees. For $1\le H\le X$, $0\le s\le 2$
+and $1\le M\le32X$, write
+\[
+ b_m=\left(\frac{s}{m}+\frac1{m^2}\right)(1+m/M)^{-3},
+ \qquad V_m(y)=\sup_{1\le t\le H}\frac{|S_m(y,t)|}{\sqrt H}.
+\]
+Then
+\begin{equation}\label{eq:abssum}
+ \mnorm{\sum_{m\ge1} b_m V_m}\ll_A (sM+T)T^2 .
+\end{equation}
+To see this, for $1\le m\le J$ use
+\[
+ (m+1)b_m\le 2s(1+m/M)^{-3}+2/m,\qquad
+ \sum_{m=1}^J (m+1)b_m\le 6sM+40T .
+\]
+The damped sum costs at most $M+M^2/\lfloor M\rfloor\le3M$
+by splitting at $M$, and $\sum_{m=1}^J1/m\le1+\log J\le20T$.
+Apply Lemma~\ref{lem:prefix} and the triangle inequality in $L^2$
+to get the required bound through $J$.
+For $m>J$ use $V_m\le30X^2(m+1)$ by counting integers,
+$(m+1)b_m\le6M^3/m^3$, and $\sum_{m>J}m^{-3}\le J^{-2}$.
+The tail is bounded by $180X^2 M^3/J^2\le180$, pointwise.
+Thus the series converges and is measurable. The $T$ inside the
+parentheses comes from the harmonic sum. Using the first estimate
+of \eqref{eq:coeff} in Lemma~\ref{lem:transfer} avoids this loss at
+a fixed resolution, which is important when $sM$ is small.
+
+
+\section{Optimizing the simultaneous maximum}\label{sec:opt}
+
+Fix $y$, $h$ and $I$. Choose the unique $H\in\dy$ with
+$H\le h<2H$ and put $s=s_I$. For any $1\le M\le32X$ the
+sandwich \eqref{eq:sand}, the mass bound \eqref{eq:mass} and
+Lemmas~\ref{lem:prefix} and \ref{lem:transfer} imply
+\begin{equation}\label{eq:three}
+ \frac{|\disc_I(y,h)|}{\sqrt H}\ll
+ \sqrt H\left(\frac{s^2}{M}+\frac1{M^3}\right)
+ +(1+sM)\left(1+D_{0,H}^2+
+           \sum_{m=1}^J k_m(M)D_{m,H}^2\right)^{1/2}.
+\end{equation}
+For example the upper bound uses the centered sum of $W^+$ and
+$h(c_0(W^+)-\mu(I))$. The lower one uses $W^-$, with the same
+right side. In \eqref{eq:three} we suppressed the argument $y$.
+
+\subsection{The two power regimes}
+
+First ignore logarithms. Write $U=H^{1/6}$ and $a=\sqrt{Us}$.
+Then $a^3=H^{1/4}s^{3/2}$. At $M=U\max(1,a)$ the first two
+terms are bounded by $1+a^3$. In detail, $U^3s^2/M$ is $a^4$
+for $a\le1$ and $a^3$ otherwise, and $U^3/M^3\le1$. Also
+$sM=a^2\max(1,a)\le1+a^3$. One could round $M$ upwards to a
+power of two, costing a factor at most two here. Then there
+are $O(T^2)$ pairs of dyadic scales and no further count of
+intervals. This already explains the transition at $s=H^{-1/6}$.
+To improve the logarithms, we distinguish a single resolution
+at each length from the remaining ones.
+
+\subsection{The logarithmic balance}
+
+Define
+\begin{equation}\label{eq:scales}
+ l=T^{1/6},\quad M_0=\max(1,U/l^5),\quad
+ M_1=Ua/l^9,\quad M=\max(M_0,M_1),\quad
+ R=l^{15}+a^3l^9 .
+\end{equation}
+All the needed resolutions satisfy $1\le M\le32X$ because
+$l\ge1$, $s\le2$ and $Ua\le\sqrt2 H^{1/4}$. We do not need
+rounding. In particular
+\[
+ \sqrt H R=\sqrt H T^{5/2}+H^{3/4}s^{3/2}T^{3/2}.
+\]
+For the deterministic terms of \eqref{eq:three} we have
+\begin{equation}\label{eq:det}
+ \frac{U^3}{M^3}\le l^{15},\qquad
+ \frac{U^3s^2}{M}=\frac{Ua^4}{M}\le a^3l^9 ,
+\end{equation}
+where the second inequality is immediate for $a=0$.
+
+The two nonnegative functions required at length $H$ are
+\begin{align*}
+ Y_H&=1+D_{0,H}^2+\sum_{m=1}^J k_m(M_0)D_{m,H}^2,\\
+ Z_H&=1+D_{0,H}^2+\sum_{m=1}^J \frac{D_{m,H}^2}{m}.
+\end{align*}
+They are independent of both $I$ and $h$ within this length
+range. By Lemma~\ref{lem:prefix} and \eqref{eq:k},
+\begin{equation}\label{eq:YZ}
+ \E_X Y_H\ll_A T^4,\qquad \E_X Z_H\ll_A T^5,
+\end{equation}
+because $1+\log J\ll T$.
+
+If $M=M_0$, then
+\[
+ 1+sM\le 3+\frac{a^2}{l^5}
+ \le 4+\frac{a^3}{l^6}\ll R/l^{15}.
+\]
+For the middle inequality take $a\le l^2$ or $a>l^2$.
+In this case the quantity under the square root in
+\eqref{eq:three} is $Y_H$.
+If $M=M_1>M_0$, then $a>l^4$ and
+\[
+ 1+sM=1+a^3/l^9\le 2a^3/l^9\le2R/l^{18}.
+\]
+The quantity under the square root is at most $Z_H$ since
+$k_m(M)\le1/m$. This last comparison is made \emph{after}
+Cauchy with the summable weights in \eqref{eq:k}. Replacing
+them first would incur another logarithm.
+
+\begin{proof}[Proof of Theorem~\ref{thm:max}]
+The actual denominator is at least $\sqrt H R$. Inserting the
+two comparisons and \eqref{eq:det} into \eqref{eq:three} gives,
+pointwise,
+\[
+ \sup_{h,I}\frac{|\disc_I(y,h)|^2}
+ {(\sqrt h\,T^{5/2}+h^{3/4}s_I^{3/2}T^{3/2})^2}
+ \ll 1+\sum_{H\in\dy}\left(\frac{Y_H(y)}{T^5}
+                            +\frac{Z_H(y)}{T^6}\right).
+\]
+Only the terms involving $Y_H,Z_H$ were summed over lengths.
+The expectation on the right is $O_A(1)$ by \eqref{eq:YZ}
+and $|\dy|\ll T$. This proves \eqref{eq:main} and hence
+\eqref{eq:common} since $T\ge1$.
+\end{proof}
+
+\section{Primes near both Hasse bounds}\label{sec:near}
+
+The boundary has cubic mass. For $0\le\delta\le1$,
+\begin{equation}\label{eq:cubic}
+ \frac{\delta^3}{6\pi}\le
+ \mu([0,\delta])=\mu([\pi-\delta,\pi])
+ \le \frac{2\delta^3}{3\pi},
+\end{equation}
+by $t/2\le\sin t\le t$ on $[0,1]$. For instance the lower
+bound on sine follows by integrating $\cos t\ge1-t^2/2$.
+The cosine bound itself follows by integrating $\sin t\le t$.
+For $0<t\le1$,
+\begin{equation}\label{eq:defect}
+ 0<2\sqrt p(1-\cos t)\le\sqrt p\,t^2 .
+\end{equation}
+
+Even with $T^{10}$ in \eqref{eq:common} one can find primes
+at distance $O_A(\sqrt X h^{-1/3}T^{16})$ when $T^{60}\le h\le X$. Markov's inequality gives a simultaneous
+discrepancy bound $O_A(T^{11}(\sqrt h+h^{3/4}s^{3/2}))$
+outside a set of measure $\ll_A X/T^2$. At either cap of radius
+$\delta=h^{-1/6}T^8\le T^{-2}$ this is $O_A(\sqrt h\,T^{23})$,
+whereas the main term is $\gg\sqrt h\,T^{24}$. Positivity for
+large $X$ and \eqref{eq:defect} give the claim. To improve the
+range and the distance we use the lower test directly.
+
+\subsection{A fixed smooth cap}
+
+For $0<r\le1/8$ let $W_+$ and $W_-$ be the tests \eqref{eq:inner}
+for $[0,8r]$ and $[\pi-8r,\pi]$ with this same radius $r$.
+They are supported respectively in $[r,7r]$ and
+$[\pi-7r,\pi-r]$. Each is identically one at distances between
+$2r$ and $6r$ from the corresponding end. In particular a positive
+value implies the required strict sign. On the indicated plateau
+$\sin t\ge r$, hence
+\begin{equation}\label{eq:plateau}
+ c_0(W_\pm)\ge (8/\pi) r^3,\qquad
+ s_I M=\sin(8r)/r\le 8.
+\end{equation}
+
+
+We will need a second test at each end, the upper test
+\eqref{eq:outer} for a cap of radius $16r$, denoted by $V_\pm$.
+The cap may be larger than a sign region. Only its majorization
+property matters. We still have
+\begin{equation}\label{eq:topcap}
+ c_0(V_\pm)\le22000 r^3,\qquad s_I M=\sin(16r)/r\le16.
+\end{equation}
+Indeed $16r\le2<\pi$ and $\sin^2 t\le t^2$ gives an upper bound
+$(16r)^3$ for the mass of this cap by reflection if necessary.
+The error in \eqref{eq:mass} is at most $64(16^2+1)r^3$.
+
+\begin{lemma}\label{lem:empty}
+Suppose $1\le H\le X$, $0<r\le1/8$ and $1/r\le32X$. For any
+$W$ among $W_\pm,V_\pm$ and either shift $b=0,H$,
+\begin{equation}\label{eq:capms}
+ \E_X |P_W(\cdot+b,H)-Hc_0(W)|^2\ll_A H T^2.
+\end{equation}
+Outside a measurable set in $[X,2X]$ of measure
+$\ll_A X T^2/(H r^6)$, the following hold together for both ends,
+\begin{equation}\label{eq:capok}
+ P_{W_\pm}(y,H)\ge H r^3,\qquad
+ P_{V_\pm}(y,H)+P_{V_\pm}(y+H,H)\le44002 H r^3 .
+\end{equation}
+In particular the zero set of either lower sum satisfies that
+measure bound.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:transfer} at $y+b\in[X,3X]$ with $B=H$
+and $F_m=|S_m(y+b,H)|^2/(H(m+1)^2)$. Each has expectation
+$\ll_A T^2$ by Proposition~\ref{prop:fixed} since the translated
+domain lies in $[X,4X]$. Equations \eqref{eq:k},
+\eqref{eq:plateau} and \eqref{eq:topcap} give \eqref{eq:capms}.
+For each end use the lower sum at shift zero and the upper sums
+at both shifts. Exclude the sets on which one of these six
+absolute deviations exceeds $H r^3$. By Markov each
+has measure $\ll_A X T^2/(H r^6)$. On the complement use
+$8/\pi-1>1$ for the lower test and \eqref{eq:topcap} for
+the upper one.
+\end{proof}
+
+\subsection{One exceptional set for all cap sizes}
+
+\begin{proof}[Proof of Theorem~\ref{thm:near}]
+For $H\in\dy$ with $2H\ge T^5$ put
+\begin{equation}\label{eq:radius}
+ r_H=\frac{T^{5/6}}{16H^{1/6}},\qquad
+ r_{H,j}=2^j r_H\quad(j=0,1,\ldots,\quad 8r_{H,j}\le1).
+\end{equation}
+We have $r_H\le 2^{1/6}/16<1/8$ and $1/r_H\le16X$.
+Take the union $\bad$ of the exceptional sets of
+Lemma~\ref{lem:empty} at these pairs of scales. Since
+$H r_H^6=T^5/16^6$, its measure is
+\[
+ \ll_A\sum_{\substack{H\in\dy\\ 2H\ge T^5}}
+       \frac{X}{T^3}\sum_{j\ge0}2^{-6j}
+ \ll_A X/T^2 .
+\]
+The geometric series prevents any further logarithmic loss
+for simultaneous control of the cap sizes.
+
+Fix $y\in[X,2X]\setminus\bad$ and $T^5\le h\le X$. Choose
+$H\le h<2H$ dyadic as before. For $\delta$ in \eqref{eq:capcount},
+\[
+ 8r_H=\tfrac12 (T^5/H)^{1/6}\le (T^5/h)^{1/6}\le\delta .
+\]
+There is therefore an index $j\ge0$ with
+$8r_{H,j}\le\delta<16r_{H,j}$. Write $r=r_{H,j}$. At either end,
+$W_\pm$ is supported strictly inside the chosen cap and $V_\pm$
+is at least one on its closure. The length $H$ window lies in
+the length $h$ window, which is covered by the two successive
+length $H$ windows starting at $y$ and $y+H$. By nonnegativity
+and \eqref{eq:capok},
+\[
+ H r^3\le P_{W_\pm}(y,H)\le P_I(y,h)
+ \le P_{V_\pm}(y,H)+P_{V_\pm}(y+H,H)\le44002 H r^3.
+\]
+For $X<p\le3X$ we have $T/2\le\log p\le3T$.
+Using $h/2<H\le h$ and $\delta/16<r\le\delta/8$ gives
+\begin{equation}\label{eq:countnumbers}
+ \frac{h\delta^3}{24576 T}\le
+ \#\{p\text{ prime}\mid y<p\le y+h,\ p\nmid N_E,\ \ang_p\in I\}
+ \le \frac{88004 h\delta^3}{T},
+\end{equation}
+where we even used just $r\le\delta$ for the upper bound.
+This gives \eqref{eq:capcount} without requiring any regularity
+of the prime counts in $\delta$.
+
+Take $\delta=(T^5/h)^{1/6}$. The positive lower bound supplies
+good primes of the required strict signs, since $\delta\le1<\pi/2$.
+Each has angular distance $0<t\le\delta$ from the corresponding end.
+For the negative sign use $\cos(\pi-t)=-\cos t$. As $p\le3X$,
+\eqref{eq:defect} bounds both positive defects by
+\[
+ \sqrt{3X}\,\delta^2\le2\sqrt X\,h^{-1/3}T^{5/3}.
+\]
+The opposite strict signs ensure distinct primes.
+This proves \eqref{eq:near}. If $|\bad|\le L X/T^2$, we may take
+$X_0(A)$ large enough that $T^2\ge2L$ and $T^{60}\le X$ for
+all $X\ge X_0(A)$. Both length ranges are then nonempty and at
+least half the starting interval remains.
+\end{proof}
+
+\section{Squared gaps for either strict sign}\label{sec:gaps}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gap}]
+Fix a sign. Take the corresponding test from
+Section~\ref{sec:near} with $r=1/16$ throughout. Its closed
+support is contained in the open sign region, so neither bad
+primes nor traces equal to zero can fill a window for this test.
+Let $\mathcal Z_H\subseteq[X,2X]$ be the zero set of its weighted
+prime sum at length $H$. We have
+\begin{equation}\label{eq:sign}
+ |\mathcal Z_H|\ll_A XT^2/H\qquad(1\le H\le X)
+\end{equation}
+by Lemma~\ref{lem:empty}. One could use any fixed smooth
+nonnegative interior test of positive mass satisfying the same
+coefficient estimate with fixed constants.
+
+Write $[a,b]$ for a gap between successive entries after adjoining
+$X,2X$, and $g=b-a$. The sum of all $g$ is $X$. Gaps of length
+less than two contribute at most $2X$ to the sum of squares.
+For every remaining gap there is a unique $H\in\dy$ such that
+$2H\le g<4H$. For $a\le y<b-H$ the interval $(y,y+H]$ contains
+no good prime of the chosen sign. In particular $[a,a+H)$
+lies in $\mathcal Z_H$. The strict upper endpoint allows even
+$b$ itself to be a prime of that sign. For fixed $H$ these
+half-open intervals of length $H$ are disjoint. Consequently
+\[
+ \sum_{2H\le g<4H}g^2
+ \le 16H^2\,\#\{g:2H\le g<4H\}
+ \le 16H\,|\mathcal Z_H|\ll_A XT^2 ,
+\]
+where gaps are counted with their indices. Summing over $O(T)$
+lengths gives \eqref{eq:gaps}. There is no assumption that
+an interior prime exists. With an empty list the one interval
+$[X,2X]$ is assigned to a scale in the same way. With one prime
+$p$ the two lengths are $p-X$ and $2X-p$, with sum $X$. A zero
+length from a repeated endpoint is included among the small gaps.
+\end{proof}
+\clearpage
+\section{Scope of the formal proof}\label{sec:formal}
+
+The companion development uses Lean 4.24.0 and Mathlib v4.24.0.
+We distinguish the translation of a non-CM elliptic curve into
+data from the conditional estimates proved for those data.
+
+\subsection{Where verification begins}
+
+A \mli{Curve} supplies a positive integral conductor, integer
+traces, real angles and a proposition specifying the non-CM case.
+More precisely, positivity, the open angle range and the trace
+identity at good primes are the requirements of \mli{Curve.Valid}.
+The proposition \mli{E.nonCM} is an explicit premise. Its
+mathematical use is upstream, in the pole and zero information
+for the symmetric powers. The formal development does not construct
+a curve from a Weierstrass equation, count its points, or prove
+modularity, functoriality or either RH assertion.
+
+Fix a common absolute constant $K\ge0$ in \eqref{eq:unit}.
+For degree zero and separately for every positive integer degree
+the premise \mli{DegreeInput} asks for an \mli{Expansion} satisfying
+\mli{Expansion.Valid}. Its fields require the following data.
+\begin{itemize}
+\item A real sequence supported on prime powers with the good
+prime identity and the bound \eqref{eq:local}, and a list of
+$d$ nonnegative shifts for $R_m$ as in \eqref{eq:scalar}.
+\item Real ordinates and a sequence of finite sets of indices.
+Each finite list obeys \eqref{eq:unit} with the same $K$,
+counting equal ordinates at distinct indices separately.
+\item The limit \eqref{eq:scalar} for each real $x\ge2$, with
+the given finite sets of indices in the zero sum and two real
+constants independent of $x$.
+\end{itemize}
+Section~\ref{sec:analytic} supplies these inputs on paper using
+height truncations. The formal implication even permits finite
+sets that are not nested. There is no window length, mean square,
+or interchange of a limit and an integral in the input.
+
+The proof of Proposition~\ref{prop:fixed} from these inputs is
+internal, including the frequency estimate, the differencing
+of primitives, and the removal of higher powers. The declaration
+\mli{through_cutoff} uses only degrees $0\le m\le J$ for a given
+$X$. The constants in the three final statements are selected
+after $A,K$ and before $X,E$. As $K$ is absolute this matches
+the dependence on $A$ in the theorems.
+
+\subsection{Conventions at the output}
+
+The working sums use good primes up to $5X$, which contains every
+window used above. The quotient defining $U_m$ in the code is
+evaluated at good angles only. Its values at zero and $\pi$ are
+never used for a prime. In \mli{Conventions.lean} the prime set
+is independently defined by sieving up to $\lfloor y+h\rfloor$.
+The proof compares the two sets and the entire sets of values
+under the supremum, including all four endpoint choices. It also
+proves boundedness, measurability on the integration domain, and
+integrability. The two caps have the numerical bounds in
+\eqref{eq:countnumbers}. The prime lists for the gap sum are sorted
+from the defining predicates, with both endpoints inserted even
+if they repeat an entry.
+
+\clearpage
+\subsection{Declaration map}
+
+Names below are relative to the namespace \mli{Sato}. The checks
+print signatures and dependencies for the named proofs. A separate
+kernel pass replays all project declarations over the imported
+library at trust level zero. The constants and structures are defined
+in the same namespace. The last three rows give the top-level
+statements in \mli{Conventions.lean}.
+\medskip
+
+\newcommand{\route}[2]{\par\noindent\begin{minipage}[t]{.413\linewidth}
+ \raggedright\small #1\end{minipage}\hfill
+ \begin{minipage}[t]{.567\linewidth}\raggedright\small #2\end{minipage}\par}
+\newcommand{\rulerow}{\par\vskip5pt\hrule height .35pt\vskip5pt}
+\rulerow
+\route{\textbf{Article and operation}}{\textbf{Formal declarations}}
+\rulerow
+\route{Local and analytic premises}{\mli{Coefficients}, \mli{Density}, \mli{Expansion.Valid}}
+\route{From \eqref{eq:scalar} to \eqref{eq:weak}}{\mli{raw_jump}, \mli{model_jump}, \mli{Expansion.Valid.weak}}
+\route{Shell count and phase integrals}{\mli{kernel_row}, \mli{phase_integral}, \mli{doubleGram}}
+\route{Lemma~\ref{lem:gram}}{\mli{log_squares}, \mli{log_packet}}
+\route{Small and large ordinates}{\mli{Budget.short_average}, \mli{low_budget}, \mli{high_budget}}
+\route{Bands and \eqref{eq:raw}}{\mli{price_total}, \mli{zero_budget}, \mli{model_budget}}
+\route{Weak testing by $A_m$}{\mli{WeakZero.pair}, \mli{weak_energy}, \mli{raw_budget}}
+\route{Excluding powers and bad primes}{\mli{power_spacing}, \mli{high_energy}, \mli{removed_bound}}
+\route{Proposition~\ref{prop:fixed}}{\mli{selberg}, \mli{through_cutoff}, \mli{analytic_fixed}}
+\rulerow
+\route{Lemma~\ref{lem:prefix}}{\mli{bits}, \mli{prefix_point}, \mli{prefix_cost}, \mli{real_prefix}}
+\route{Measurability of real suprema}{\mli{moving_sup_measurable}, \mli{values_measurable}}
+\route{Tests in \eqref{eq:outer}--\eqref{eq:mass}}{\mli{outer_test}, \mli{inner_test}, \mli{mass_error}}
+\route{Reflection and \eqref{eq:jet}}{\mli{wave_smooth}, \mli{wave_jets}, \mli{periodic_fifth}}
+\route{Lemma~\ref{lem:coeff}}{\mli{coef_first}, \mli{coef_fifth}, \mli{coef_min}, \mli{cubic_decay}}
+\route{Sine expansion \eqref{eq:expand}}{\mli{finite_bessel}, \mli{kernel_telescope}, \mli{expansion_limit}}
+\route{Lemma~\ref{lem:transfer} and \eqref{eq:abssum}}{\mli{finite_transfer}, \mli{angular_variance}, \mli{absolute_envelope}}
+\route{Two resolutions in \eqref{eq:scales}--\eqref{eq:YZ}}{\mli{balance}, \mli{low_compare}, \mli{high_compare}, \mli{budget_level}}
+\route{Simultaneous majorant}{\mli{pointwise_all}, \mli{budget_charge}, \mli{maximal_discrepancy}}
+\rulerow
+\route{Cubic mass and angle defect}{\mli{cubic_mass}, \mli{sharp_cos}, \mli{lower_mass}, \mli{upper_mass}}
+\route{Lemma~\ref{lem:empty}}{\mli{smooth_average}, \mli{quadratic_markov}, \mli{two_sides_excess}}
+\route{Selecting both scales}{\mli{select_radius}, \mli{exceptional_size}, \mli{all_counts}}
+\route{Counting and opposite traces}{\mli{from_weights}, \mli{witnesses}, \mli{simultaneous_near}}
+\route{Nonempty length ranges}{\mli{eventually_lengths}, \mli{nonempty_threshold}}
+\route{Strict signs and gaps}{\mli{zero_trace}, \mli{empty_size}, \mli{open_gap}, \mli{packing}}
+\route{Boundary cases and summation}{\mli{empty_list}, \mli{singleton_list}, \mli{squared_gaps}}
+\rulerow
+\route{Theorem~\ref{thm:max} and \eqref{eq:common}}{\mli{Article.ratios_eq}, \mli{Article.discrepancy}}
+\route{Theorem~\ref{thm:near} and \eqref{eq:countnumbers}}{\mli{Article.read_counts}, \mli{Article.near_hasse}}
+\route{Theorem~\ref{thm:gap} and internal gaps}{\mli{Article.squares_eq}, \mli{Article.sign_gaps}}
+\rulerow
+
+\clearpage
+
+\begin{thebibliography}{99}
+\small
+\bibitem{Chen1}
+W.~Chen, \emph{Joint Frobenius distributions for elliptic curves
+over $\Q$ and the strong Tate conjecture},
+\href{https://hexagonmath.org/abs/2612.04694v2}{Hexagon 2612.04694v2} (2026).
+
+\bibitem{Chen2}
+W.~Chen, \emph{The generalized Riemann hypothesis for weight two
+newforms, their symmetric powers and Rankin--Selberg convolutions},
+\href{https://hexagonmath.org/abs/2612.04936v1}{Hexagon 2612.04936v1} (2026).
+
+\bibitem{DGMPT}
+C.~David, A.~Gafni, A.~Malik, N.~Prabhu and C.~Turnage-Butterbaugh,
+\emph{Extremal primes for elliptic curves without complex
+multiplication}, \href{https://arxiv.org/abs/1807.05255v3}{arXiv:1807.05255v3} (2019).
+
+\bibitem{GTW}
+A.~Gafni, J.~Thorner and P.-J.~Wong,
+\emph{Almost all primes satisfy the Atkin--Serre conjecture and
+are not extremal}, \href{https://doi.org/10.1007/s40993-021-00258-w}{Res. Number Theory
+\textbf{7} (2021), article 31}.
+
+\bibitem{GKPPS}
+N.~Gillman, M.~Kural, A.~Pascadi, J.~Peng and A.~Sah,
+\emph{Patterns of primes in the Sato--Tate conjecture},
+\href{https://arxiv.org/abs/1907.08285v1}{arXiv:1907.08285v1} (2019).
+
+\bibitem{JTTWZ}
+K.~James, B.~Tran, M.-T.~Trinh, P.~Wertheimer and D.~Zantout,
+\emph{Extremal primes for elliptic curves},
+\href{https://www.sciencedirect.com/science/article/pii/S0022314X1600072X}{J. Number Theory
+\textbf{164} (2016), 282--298}.
+
+\bibitem{LOT}
+R.~J.~Lemke Oliver and J.~Thorner, \emph{Effective log-free zero
+density estimates for automorphic $L$-functions and the Sato--Tate
+conjecture}, \href{https://arxiv.org/abs/1505.03122v4}{arXiv:1505.03122v4} (2016).
+
+\bibitem{MZ}
+C.~P.~Mok and H.~Zheng, \emph{Chebyshev bias for elliptic curves
+in short logarithmic intervals},
+\href{https://hexagonmath.org/abs/2612.04760v1}{Hexagon 2612.04760v1} (2026).
+
+\bibitem{Nanda}
+N.~Nanda, \emph{Frobenius distributions in short intervals for
+non-CM elliptic curves}, \href{https://spectrum.library.concordia.ca/id/eprint/987698/1/Nanda_MSc_S2021.pdf}{M.Sc. thesis,
+Concordia University} (November 2020).
+
+\bibitem{NT}
+J.~Newton and J.~A.~Thorne, \emph{Symmetric power functoriality
+for holomorphic modular forms, II},
+\href{https://arxiv.org/abs/2009.07180v2}{arXiv:2009.07180v2} (2021).
+
+\bibitem{R}
+OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta
+functions}, \href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L104-L111}{preprint, 11 December 2026},
+Theorem 1.1. Source revision \texttt{25d68c071b48}.
+
+\bibitem{P3}
+OpenAI, \emph{The Riemann hypothesis for elliptic curves over $\Q$
+and their symmetric powers},
+\href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/The-Riemann-hypothesis-for-elliptic-curves-over-Q-and-their-symmetric-powers-December-19-2026/build/main.tex#L202-L321}{preprint, 19 December 2026},
+Theorems 1.1 and 1.3, Definition 1.2.
+Source revision \texttt{25d68c071b48}. The theorem numbers follow
+the \href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/The-Riemann-hypothesis-for-elliptic-curves-over-Q-and-their-symmetric-powers-December-19-2026/paper.pdf}{typeset version}, pp.~1--2.
+
+\bibitem{Pham}
+M.~K.~Pham, \emph{Explicit Sato--Tate discrepancy for all conductors,
+sub-$x^{3/4}$ Lang--Trotter bounds, quadratic-logarithmic Linnik bounds,
+and first sign changes for non-CM elliptic curves over $\Q$},
+\href{https://hexagonmath.org/abs/2612.04869v2}{Hexagon 2612.04869v2} (2026).
+
+\bibitem{Qu}
+Y.~Qu, \emph{Selberg's normal density theorem for automorphic
+$L$-functions for $\mathrm{GL}_m$},
+\href{https://doi.org/10.1007/s10114-005-0926-5}{Acta Math. Sin. (Engl. Ser.)
+\textbf{23} (2007), 1903--1908}.
+
+\bibitem{Sun}
+Q.~F.~Sun, \emph{Selberg's integral for Ramanujan automorphic
+representation}, \href{https://doi.org/10.1007/s10114-011-8122-2}{Acta Math. Sin. (Engl. Ser.)
+\textbf{27} (2011), 1449--1454}.
+
+\bibitem{Tho}
+J.~Thorner, \emph{Effective forms of the Sato--Tate conjecture},
+\href{https://arxiv.org/abs/2002.10450v5}{arXiv:2002.10450v5} (2020).
+\end{thebibliography}
+\end{document}
